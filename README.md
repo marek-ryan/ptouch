@@ -30,8 +30,14 @@ The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass stra
 | `j` `k` | move within panel (never leaves it) |
 | `+` `-`, `←` `→` | adjust font / size / lines / pad / copies |
 | `d` | delete history entry |
+| `/` | history: fuzzy search (text, month name, YYYY-MM) |
+| `b` `x` `t` `n` | preview: frame / inverted / vertical / numbering |
 | `?` | help |
 | `q` | quit |
+
+Picker menus (symbol, font, image, history search) are modal too: `escape` or a quick `jj` drops from the search box to the list — `j`/`k`/`h`/`l` navigate, `i`/`a` return to the search, `escape` again closes.
+
+Print effects live on the preview panel: `b` cycles a frame (off/thin/thick), `x` inverts (white-on-black), `t` renders text vertically for hanging labels, `n` numbers copies (`{n}` placeholder in text, or appended to the last line; `+`/`-` set the start). All of it is stored in history, so reloading an entry restores the exact styling.
 
 ## Storage
 

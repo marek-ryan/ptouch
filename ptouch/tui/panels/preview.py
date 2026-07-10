@@ -34,10 +34,41 @@ def halfblocks(img: Image.Image, max_cols: int, max_rows: int, tape_hex: str, te
 class PreviewPanel(Widget, can_focus=True):
     BORDER_TITLE = "[4]-Preview"
 
-    BINDINGS = [Binding("enter", "print", "Print", show=False)]
+    BINDINGS = [
+        Binding("enter", "print", "Print", show=False),
+        Binding("b", "cycle_frame", "Frame", show=False),
+        Binding("x", "toggle_invert", "Invert", show=False),
+        Binding("t", "toggle_vertical", "Vertical", show=False),
+        Binding("n", "toggle_numbering", "Numbering", show=False),
+        Binding("plus", "number_start(1)", "Start +", show=False),
+        Binding("equal", "number_start(1)", "Start +", show=False),
+        Binding("minus", "number_start(-1)", "Start -", show=False),
+    ]
 
     def action_print(self) -> None:
         self.app.action_print_label()
+
+    def action_cycle_frame(self) -> None:
+        self.app.spec.frame = (self.app.spec.frame + 1) % 3
+        self.app.refresh_preview()
+
+    def action_toggle_invert(self) -> None:
+        self.app.spec.invert = not self.app.spec.invert
+        self.app.refresh_preview()
+
+    def action_toggle_vertical(self) -> None:
+        self.app.spec.vertical = not self.app.spec.vertical
+        self.app.refresh_preview()
+
+    def action_toggle_numbering(self) -> None:
+        self.app.spec.numbering = not self.app.spec.numbering
+        self.app.refresh_preview()
+
+    def action_number_start(self, sign: int) -> None:
+        spec = self.app.spec
+        if spec.numbering:
+            spec.number_start = max(spec.number_start + sign, 0)
+            self.app.refresh_preview()
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
@@ -83,7 +114,26 @@ class PreviewPanel(Widget, can_focus=True):
             parts += " · cutmark"
         if spec.chain:
             parts += " · chain"
+        if spec.numbering:
+            parts += f" · numbered from {spec.number_start}"
         return Text(parts, style="dim")
+
+    def _effects_line(self) -> Text:
+        spec = self.app.spec
+        out = Text()
+        states = [
+            ("b", "frame", ("off", "thin", "thick")[spec.frame], spec.frame > 0),
+            ("x", "invert", "on" if spec.invert else "off", spec.invert),
+            ("t", "vertical", "on" if spec.vertical else "off", spec.vertical),
+            ("n", "number", "on" if spec.numbering else "off", spec.numbering),
+        ]
+        for i, (key, name, state, active) in enumerate(states):
+            if i:
+                out.append("  ", style="dim")
+            out.append(key, style="bold #e3c567")
+            out.append(f" {name}:", style="dim")
+            out.append(state, style="#e3c567" if active else "dim")
+        return out
 
     def render(self) -> Group:
         rows = [self._status_line(), Text()]
@@ -95,11 +145,12 @@ class PreviewPanel(Widget, can_focus=True):
                 halfblocks(
                     self._image,
                     self.content_size.width,
-                    max(self.content_size.height - 4, 2),
+                    max(self.content_size.height - 5, 2),
                     tape_hex,
                     text_hex,
                 )
             )
             rows.append(Text())
         rows.append(self._meta_line())
+        rows.append(self._effects_line())
         return Group(*rows)

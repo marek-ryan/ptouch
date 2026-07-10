@@ -53,6 +53,11 @@ def init_db() -> None:
             "ALTER TABLE history ADD COLUMN force_lines INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE history ADD COLUMN line_sizes TEXT NOT NULL DEFAULT '[]'",
             "ALTER TABLE history ADD COLUMN split INTEGER NOT NULL DEFAULT 1",
+            "ALTER TABLE history ADD COLUMN frame INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE history ADD COLUMN invert INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE history ADD COLUMN vertical INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE history ADD COLUMN numbering INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE history ADD COLUMN number_start INTEGER NOT NULL DEFAULT 1",
         ):
             try:
                 conn.execute(ddl)
@@ -60,39 +65,33 @@ def init_db() -> None:
                 pass
 
 
-def add_entry(
-    mode: str,
-    lines: list[str],
-    font: str,
-    fontsize: int,
-    line_sizes: list[int],
-    force_lines: int,
-    split: int,
-    pad: int,
-    copies: int,
-    cutmark: bool,
-    chain: bool,
-    image_path: str,
-) -> None:
+def add_entry(spec) -> None:
+    """Store a printed LabelSpec with full styling so history reloads exactly."""
     with get_conn() as conn:
         conn.execute(
             "INSERT INTO history (created_at, mode, lines, font, fontsize, line_sizes,"
-            " force_lines, split, pad, copies, cutmark, chain, image_path)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " force_lines, split, pad, copies, cutmark, chain, image_path,"
+            " frame, invert, vertical, numbering, number_start)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 datetime.now(timezone.utc).isoformat(),
-                mode,
-                json.dumps(lines),
-                font,
-                fontsize,
-                json.dumps(line_sizes),
-                force_lines,
-                split,
-                pad,
-                copies,
-                int(cutmark),
-                int(chain),
-                image_path,
+                spec.mode,
+                json.dumps(spec.active_lines()),
+                spec.font,
+                spec.fontsize,
+                json.dumps(spec.line_sizes),
+                spec.force_lines,
+                spec.split,
+                spec.pad,
+                spec.copies,
+                int(spec.cutmark),
+                int(spec.chain),
+                spec.image_path,
+                spec.frame,
+                int(spec.invert),
+                int(spec.vertical),
+                int(spec.numbering),
+                spec.number_start,
             ),
         )
 

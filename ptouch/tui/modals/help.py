@@ -35,8 +35,22 @@ HELP_TEXT = """\
 
 [bold #e3c567]History \\[3][/bold #e3c567]
   j k g G    move
-  enter      load entry into editor
+  enter      load entry into editor (styling included)
   d          delete entry
+  /          fuzzy search — text, month name, YYYY-MM
+
+[bold #e3c567]Preview \\[4] — print effects[/bold #e3c567]
+  b          frame: off / thin / thick
+  x          inverted print (white on black)
+  t          vertical text (for hanging labels)
+  n          numbering ({n} in text or appended; + - set start)
+  enter      print
+
+[bold #e3c567]Picker menus (symbol, font, image, history)[/bold #e3c567]
+  esc or jj  normal mode — j k h l navigate
+  i a        back to search
+  esc again  close
+  enter      pick
 
 [bold #e3c567]Global[/bold #e3c567]
   p ctrl+p   print (with confirm) · enter in preview too

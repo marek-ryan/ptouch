@@ -108,12 +108,13 @@ ModalScreen {
 }
 
 #modal-container {
-    width: 56;
+    width: 64;
     height: auto;
     max-height: 90%;
     background: #252525;
     border: round #e3c567;
     padding: 1 2;
+    overflow-y: auto;
 }
 
 #modal-title {

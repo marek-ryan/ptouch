@@ -117,7 +117,7 @@ class PtouchApp(App):
             lines=(entry["lines"] + ["", "", "", ""])[:4],
             font=entry["font"] or self.cfg.default_font,
             fontsize=entry["fontsize"],
-            line_sizes=(entry.get("line_sizes") or [0, 0, 0, 0])[:4],
+            line_sizes=((entry.get("line_sizes") or []) + [0, 0, 0, 0])[:4],
             force_lines=entry.get("force_lines", 0),
             split=entry.get("split", 1),
             pad=entry["pad"],
@@ -125,6 +125,11 @@ class PtouchApp(App):
             cutmark=bool(entry["cutmark"]),
             chain=bool(entry["chain"]),
             image_path=entry["image_path"],
+            frame=entry.get("frame", 0),
+            invert=bool(entry.get("invert", 0)),
+            vertical=bool(entry.get("vertical", 0)),
+            numbering=bool(entry.get("numbering", 0)),
+            number_start=entry.get("number_start", 1),
         )
         self.query_one("#editor-panel", EditorPanel).load_lines(self.spec.lines)
         self.refresh_options()
@@ -159,41 +164,38 @@ class PtouchApp(App):
     def _on_print_confirmed(self, confirmed: bool | None) -> None:
         if not confirmed:
             return
+        spec = self.spec
+        if spec.numbering and spec.mode == "text":
+            # each copy gets its own counter, so render every copy separately
+            renders = [
+                render_strips(spec, self.tape_px, self.cfg.symbol_font, spec.number_start + c)
+                for c in range(spec.copies)
+            ]
+            images = [img for strips in renders for img in strips]
+            cli_copies = 1
+        else:
+            images = self.render_label()
+            cli_copies = spec.copies
         paths = []
-        for img in self.render_label():
+        for img in images:
             fd, path = tempfile.mkstemp(prefix="ptouch-", suffix=".png")
             Path(path).touch()
             img.save(path)
             paths.append(path)
         if paths:
-            self.run_worker(lambda: self._print_worker(paths), thread=True)
+            self.run_worker(lambda: self._print_worker(paths, cli_copies), thread=True)
 
-    def _print_worker(self, paths: list[str]) -> None:
+    def _print_worker(self, paths: list[str], copies: int) -> None:
         ok, msg = True, ""
         for path in paths:
-            ok, msg = print_image(
-                path, self.spec.copies, self.spec.cutmark, self.spec.chain
-            )
+            ok, msg = print_image(path, copies, self.spec.cutmark, self.spec.chain)
             if not ok:
                 break
         self.call_from_thread(self._after_print, ok, msg)
 
     def _after_print(self, ok: bool, msg: str) -> None:
         if ok:
-            db.add_entry(
-                self.spec.mode,
-                self.spec.active_lines(),
-                self.spec.font,
-                self.spec.fontsize,
-                self.spec.line_sizes,
-                self.spec.force_lines,
-                self.spec.split,
-                self.spec.pad,
-                self.spec.copies,
-                self.spec.cutmark,
-                self.spec.chain,
-                self.spec.image_path,
-            )
+            db.add_entry(self.spec)
             self.query_one("#history-panel", HistoryPanel).reload()
             self.notify("Printed", timeout=2)
         else:
