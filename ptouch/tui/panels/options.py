@@ -6,7 +6,7 @@ from rich.text import Text
 from textual.binding import Binding
 from textual.widgets import Static
 
-ROWS = ["mode", "font", "size", "lines", "pad", "copies", "cutmark", "chain", "image"]
+ROWS = ["mode", "font", "size", "lines", "pad", "copies", "cutmark", "chain", "image", "split"]
 
 
 class OptionsPanel(Static, can_focus=True):
@@ -34,6 +34,9 @@ class OptionsPanel(Static, can_focus=True):
     def on_mount(self) -> None:
         self.refresh_view()
 
+    def on_resize(self) -> None:
+        self.refresh_view()
+
     # ── Rendering ─────────────────────────────────────────────────────────
 
     def refresh_view(self) -> None:
@@ -48,14 +51,15 @@ class OptionsPanel(Static, can_focus=True):
             "cutmark": "on" if spec.cutmark else "off",
             "chain": "on" if spec.chain else "off",
             "image": Path(spec.image_path).name if spec.image_path else "-",
+            "split": f"{spec.split} tapes" if spec.split > 1 else "off",
         }
         out = Text()
         for i, row in enumerate(ROWS):
             selected = i == self._selected
             cursor = "▸" if selected else " "
             style = "bold" if selected else "dim"
-            dimmed = (row == "image" and spec.mode == "text") or (
-                row in ("font", "size") and spec.mode == "image"
+            dimmed = (row in ("image", "split") and spec.mode == "text") or (
+                row in ("font", "size", "lines") and spec.mode == "image"
             )
             value = str(values[row])
             max_w = max(self.content_size.width - 13, 8)
@@ -90,6 +94,8 @@ class OptionsPanel(Static, can_focus=True):
             spec.fontsize = 0
         elif row == "lines":
             spec.force_lines = 0
+        elif row == "split":
+            spec.split = 1
         elif row == "cutmark":
             spec.cutmark = not spec.cutmark
         elif row == "chain":
@@ -127,6 +133,8 @@ class OptionsPanel(Static, can_focus=True):
                 spec.font = families[(idx + sign) % len(families)]
         elif row == "lines":
             spec.force_lines = (spec.force_lines + sign) % 5
+        elif row == "split":
+            spec.split = min(max(spec.split + sign, 1), 4)
         elif row == "pad":
             spec.pad = max(spec.pad + 4 * sign, 0)
         elif row == "copies":

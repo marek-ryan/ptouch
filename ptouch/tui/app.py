@@ -12,7 +12,7 @@ from textual.widgets import Footer
 from ptouch import db
 from ptouch.config import Config, load_config
 from ptouch.printer import TapeInfo, print_image, query_info
-from ptouch.render import LabelSpec, render_spec
+from ptouch.render import LabelSpec, render_strips, stack_strips
 from ptouch.tui.panels.editor import EditorPanel, LabelInput
 from ptouch.tui.panels.history import HistoryPanel
 from ptouch.tui.panels.options import OptionsPanel
@@ -100,12 +100,13 @@ class PtouchApp(App):
             return self.tape.tape_px
         return self.cfg.fallback_tape_px
 
-    def render_label(self) -> Image.Image | None:
-        return render_spec(self.spec, self.tape_px, self.cfg.symbol_font)
+    def render_label(self) -> list[Image.Image]:
+        return render_strips(self.spec, self.tape_px, self.cfg.symbol_font)
 
     def refresh_preview(self) -> None:
         preview = self.query_one("#preview-panel", PreviewPanel)
-        preview.set_label(self.render_label())
+        strips = self.render_label()
+        preview.set_label(stack_strips(strips), len(strips))
 
     def refresh_options(self) -> None:
         self.query_one("#options-panel", OptionsPanel).refresh_view()
@@ -116,7 +117,9 @@ class PtouchApp(App):
             lines=(entry["lines"] + ["", "", "", ""])[:4],
             font=entry["font"] or self.cfg.default_font,
             fontsize=entry["fontsize"],
+            line_sizes=(entry.get("line_sizes") or [0, 0, 0, 0])[:4],
             force_lines=entry.get("force_lines", 0),
+            split=entry.get("split", 1),
             pad=entry["pad"],
             copies=entry["copies"],
             cutmark=bool(entry["cutmark"]),
@@ -142,29 +145,37 @@ class PtouchApp(App):
         self.refresh_preview()
 
     def action_print_label(self) -> None:
-        img = self.render_label()
-        if img is None:
+        strips = self.render_label()
+        if not strips:
             self.notify("Nothing to print", severity="warning", timeout=2)
             return
         from ptouch.tui.modals.confirm_print import ConfirmPrintModal
 
-        self.push_screen(ConfirmPrintModal(self.spec, self.tape, img.width), self._on_print_confirmed)
+        self.push_screen(
+            ConfirmPrintModal(self.spec, self.tape, strips[0].width, len(strips)),
+            self._on_print_confirmed,
+        )
 
     def _on_print_confirmed(self, confirmed: bool | None) -> None:
         if not confirmed:
             return
-        img = self.render_label()
-        if img is None:
-            return
-        fd, path = tempfile.mkstemp(prefix="ptouch-", suffix=".png")
-        Path(path).touch()
-        img.save(path)
-        self.run_worker(lambda: self._print_worker(path), thread=True)
+        paths = []
+        for img in self.render_label():
+            fd, path = tempfile.mkstemp(prefix="ptouch-", suffix=".png")
+            Path(path).touch()
+            img.save(path)
+            paths.append(path)
+        if paths:
+            self.run_worker(lambda: self._print_worker(paths), thread=True)
 
-    def _print_worker(self, path: str) -> None:
-        ok, msg = print_image(
-            path, self.spec.copies, self.spec.cutmark, self.spec.chain
-        )
+    def _print_worker(self, paths: list[str]) -> None:
+        ok, msg = True, ""
+        for path in paths:
+            ok, msg = print_image(
+                path, self.spec.copies, self.spec.cutmark, self.spec.chain
+            )
+            if not ok:
+                break
         self.call_from_thread(self._after_print, ok, msg)
 
     def _after_print(self, ok: bool, msg: str) -> None:
@@ -174,7 +185,9 @@ class PtouchApp(App):
                 self.spec.active_lines(),
                 self.spec.font,
                 self.spec.fontsize,
+                self.spec.line_sizes,
                 self.spec.force_lines,
+                self.spec.split,
                 self.spec.pad,
                 self.spec.copies,
                 self.spec.cutmark,
@@ -185,6 +198,25 @@ class PtouchApp(App):
             self.notify("Printed", timeout=2)
         else:
             self.notify(f"Print failed: {msg}", severity="error", timeout=4)
+
+    def adjust_line_size(self, idx: int, sign: int) -> None:
+        spec = self.spec
+        if spec.line_sizes[idx]:
+            base = spec.line_sizes[idx]
+        else:
+            from ptouch import fonts
+            from ptouch.render import _fit_size
+
+            n = spec.force_lines or max(len(spec.active_lines()), 1)
+            line_h = self.tape_px // n
+            path = fonts.resolve(spec.font)
+            base = spec.fontsize or (_fit_size(path, line_h) if path else line_h)
+        spec.line_sizes[idx] = max(base + 2 * sign, 6)
+        self.refresh_preview()
+
+    def reset_line_size(self, idx: int) -> None:
+        self.spec.line_sizes[idx] = 0
+        self.refresh_preview()
 
     # ── Pickers ───────────────────────────────────────────────────────────
 

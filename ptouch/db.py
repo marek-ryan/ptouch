@@ -49,12 +49,15 @@ def init_db() -> None:
             );
             """
         )
-        try:
-            conn.execute(
-                "ALTER TABLE history ADD COLUMN force_lines INTEGER NOT NULL DEFAULT 0"
-            )
-        except sqlite3.OperationalError:
-            pass
+        for ddl in (
+            "ALTER TABLE history ADD COLUMN force_lines INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE history ADD COLUMN line_sizes TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE history ADD COLUMN split INTEGER NOT NULL DEFAULT 1",
+        ):
+            try:
+                conn.execute(ddl)
+            except sqlite3.OperationalError:
+                pass
 
 
 def add_entry(
@@ -62,7 +65,9 @@ def add_entry(
     lines: list[str],
     font: str,
     fontsize: int,
+    line_sizes: list[int],
     force_lines: int,
+    split: int,
     pad: int,
     copies: int,
     cutmark: bool,
@@ -71,15 +76,18 @@ def add_entry(
 ) -> None:
     with get_conn() as conn:
         conn.execute(
-            "INSERT INTO history (created_at, mode, lines, font, fontsize, force_lines,"
-            " pad, copies, cutmark, chain, image_path) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO history (created_at, mode, lines, font, fontsize, line_sizes,"
+            " force_lines, split, pad, copies, cutmark, chain, image_path)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 datetime.now(timezone.utc).isoformat(),
                 mode,
                 json.dumps(lines),
                 font,
                 fontsize,
+                json.dumps(line_sizes),
                 force_lines,
+                split,
                 pad,
                 copies,
                 int(cutmark),
@@ -98,6 +106,7 @@ def recent_entries(limit: int = 100) -> list[dict]:
     for row in rows:
         entry = dict(row)
         entry["lines"] = json.loads(entry["lines"])
+        entry["line_sizes"] = json.loads(entry.get("line_sizes") or "[]")
         entries.append(entry)
     return entries
 

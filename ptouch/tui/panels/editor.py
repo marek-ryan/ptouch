@@ -73,6 +73,10 @@ class EditorPanel(Vertical, can_focus=True):
         Binding("down", "line_select(1)", "Next line", show=False),
         Binding("up", "line_select(-1)", "Prev line", show=False),
         Binding("v", "edit_nvim", "Nvim"),
+        Binding("plus", "line_size(1)", "Line size +", show=False),
+        Binding("equal", "line_size(1)", "Line size +", show=False),
+        Binding("minus", "line_size(-1)", "Line size -", show=False),
+        Binding("0", "line_size_reset", "Line size auto", show=False),
     ]
 
     def __init__(self, **kwargs) -> None:
@@ -89,7 +93,9 @@ class EditorPanel(Vertical, can_focus=True):
         self.show_mode("NORMAL")
 
     def show_mode(self, mode: str) -> None:
-        self.border_subtitle = f"line {self._current + 1} · {mode}"
+        size = self.app.spec.line_sizes[self._current]
+        suffix = f" · {size}px" if size else ""
+        self.border_subtitle = f"line {self._current + 1} · {mode}{suffix}"
 
     def _inputs(self) -> list[LabelInput]:
         return list(self.query(LabelInput))
@@ -106,6 +112,14 @@ class EditorPanel(Vertical, can_focus=True):
 
     def action_line_select(self, step: int) -> None:
         self._current = (self._current + step) % 4
+        self.show_mode("NORMAL")
+
+    def action_line_size(self, sign: int) -> None:
+        self.app.adjust_line_size(self._current, sign)
+        self.show_mode("NORMAL")
+
+    def action_line_size_reset(self) -> None:
+        self.app.reset_line_size(self._current)
         self.show_mode("NORMAL")
 
     def action_edit_nvim(self) -> None:

@@ -18,11 +18,14 @@ class ConfirmPrintModal(ModalScreen[bool]):
         ("y", "confirm", "Print"),
     ]
 
-    def __init__(self, spec: LabelSpec, tape: TapeInfo | None, width_px: int, **kwargs) -> None:
+    def __init__(
+        self, spec: LabelSpec, tape: TapeInfo | None, width_px: int, strips: int = 1, **kwargs
+    ) -> None:
         super().__init__(**kwargs)
         self._spec = spec
         self._tape = tape
         self._width_px = width_px
+        self._strips = strips
 
     def compose(self) -> ComposeResult:
         spec = self._spec
@@ -32,6 +35,8 @@ class ConfirmPrintModal(ModalScreen[bool]):
             content = " / ".join(spec.active_lines())
         mm = self._width_px / PX_PER_MM
         details = f"{mm:.0f}mm of tape · {spec.copies} cop{'ies' if spec.copies > 1 else 'y'}"
+        if self._strips > 1:
+            details += f" · {self._strips} strips to stack"
         if spec.cutmark:
             details += " · cutmark"
         if spec.chain:

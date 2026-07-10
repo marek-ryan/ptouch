@@ -21,15 +21,16 @@ HELP_TEXT = """\
 [bold #e3c567]Label editor \\[1] — normal mode (default)[/bold #e3c567]
   i a enter  insert mode (a = end of line)
   j k        select line
+  + - 0      selected line font size (0 = back to auto)
   v          edit lines in nvim
   s          insert symbol
   p          print
 
 [bold #e3c567]Options \\[2][/bold #e3c567]
   j k        move
-  + - or ← → adjust font / size / lines / pad / copies
+  + - or ← → adjust font / size / lines / pad / copies / split
   enter      toggle mode, cutmark, chain · pick font, image
-             size and lines back to auto
+             size, lines, split back to auto/off
   a          size back to auto
 
 [bold #e3c567]History \\[3][/bold #e3c567]

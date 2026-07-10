@@ -15,7 +15,9 @@ class LabelSpec:
     lines: list[str] = field(default_factory=lambda: ["", "", "", ""])
     font: str = ""
     fontsize: int = 0  # 0 = auto-fit
+    line_sizes: list[int] = field(default_factory=lambda: [0, 0, 0, 0])  # 0 = global
     force_lines: int = 0  # 0 = auto (trailing empties dropped), 1-4 = fixed layout
+    split: int = 1  # image mode: slice across this many tape strips
     pad: int = 0
     copies: int = 1
     cutmark: bool = False
@@ -58,31 +60,36 @@ def render_text(
     tape_px: int,
     fontsize: int = 0,
     pad: int = 0,
+    line_sizes: list[int] | None = None,
 ) -> Image.Image | None:
     lines = [ln for ln in lines]
     if not any(ln.strip() for ln in lines):
         return None
     line_h = tape_px // len(lines)
-    size = fontsize or _fit_size(font_path, line_h)
-    main = ImageFont.truetype(font_path, size)
-    sym = ImageFont.truetype(symbol_font_path, size)
+    base = fontsize or _fit_size(font_path, line_h)
+    sizes = [
+        line_sizes[i] if line_sizes and i < len(line_sizes) and line_sizes[i] else base
+        for i in range(len(lines))
+    ]
+    mains = [ImageFont.truetype(font_path, s) for s in sizes]
+    syms = [ImageFont.truetype(symbol_font_path, s) for s in sizes]
 
     line_runs = [_runs(ln) for ln in lines]
     widths = [
-        sum((sym if s else main).getlength(text) for text, s in runs)
-        for runs in line_runs
+        sum((syms[i] if s else mains[i]).getlength(text) for text, s in runs)
+        for i, runs in enumerate(line_runs)
     ]
     width = ceil(max(widths)) + 2 * pad
     # draw antialiased on grayscale, threshold to 1-bit after — cleaner outlines
     img = Image.new("L", (max(width, 8), tape_px), 255)
     draw = ImageDraw.Draw(img)
 
-    ascent, descent = main.getmetrics()
     for i, runs in enumerate(line_runs):
+        ascent, descent = mains[i].getmetrics()
         baseline = i * line_h + (line_h - (ascent + descent)) // 2 + ascent
         x = pad + (width - 2 * pad - widths[i]) / 2
         for text, is_sym in runs:
-            font = sym if is_sym else main
+            font = syms[i] if is_sym else mains[i]
             draw.text((x, baseline), text, font=font, fill=0, anchor="ls")
             x += font.getlength(text)
     return img.point(lambda p: 255 if p > 128 else 0).convert("1")
@@ -104,19 +111,68 @@ def render_image(path: str, tape_px: int, pad: int = 0) -> Image.Image | None:
     return mono
 
 
-def render_spec(spec: LabelSpec, tape_px: int, symbol_font: str) -> Image.Image | None:
+def render_image_strips(
+    path: str, tape_px: int, split: int, pad: int = 0
+) -> list[Image.Image] | None:
+    """Slice an image across `split` tape strips, top to bottom."""
+    try:
+        src = Image.open(path)
+    except OSError:
+        return None
+    total_h = tape_px * split
+    scale = total_h / src.height
+    gray = src.convert("L").resize(
+        (max(int(src.width * scale), 1), total_h), Image.LANCZOS
+    )
+    mono = gray.point(lambda p: 255 if p > 128 else 0).convert("1")
+    strips = []
+    for i in range(split):
+        strip = mono.crop((0, i * tape_px, mono.width, (i + 1) * tape_px))
+        if pad:
+            padded = Image.new("1", (strip.width + 2 * pad, tape_px), 1)
+            padded.paste(strip, (pad, 0))
+            strip = padded
+        strips.append(strip)
+    return strips
+
+
+def render_strips(spec: LabelSpec, tape_px: int, symbol_font: str) -> list[Image.Image]:
+    """Everything the printer will output, one image per tape strip."""
     if spec.mode == "image":
         if not spec.image_path:
-            return None
-        return render_image(spec.image_path, tape_px, spec.pad)
+            return []
+        if spec.split > 1:
+            return render_image_strips(spec.image_path, tape_px, spec.split, spec.pad) or []
+        img = render_image(spec.image_path, tape_px, spec.pad)
+        return [img] if img else []
     if spec.force_lines:
         active = (spec.lines + [""] * spec.force_lines)[: spec.force_lines]
     else:
         active = spec.active_lines()
     if not any(ln.strip() for ln in active):
-        return None
+        return []
     font_path = fonts.resolve(spec.font)
     sym_path = fonts.resolve(symbol_font) or font_path
     if not font_path:
+        return []
+    img = render_text(
+        active, font_path, sym_path, tape_px, spec.fontsize, spec.pad, spec.line_sizes
+    )
+    return [img] if img else []
+
+
+def stack_strips(strips: list[Image.Image]) -> Image.Image | None:
+    """Compose strips vertically with divider lines for the preview."""
+    if not strips:
         return None
-    return render_text(active, font_path, sym_path, tape_px, spec.fontsize, spec.pad)
+    if len(strips) == 1:
+        return strips[0]
+    gap = 2
+    width = max(s.width for s in strips)
+    height = sum(s.height for s in strips) + gap * (len(strips) - 1)
+    img = Image.new("1", (width, height), 0)
+    y = 0
+    for strip in strips:
+        img.paste(strip, (0, y))
+        y += strip.height + gap
+    return img

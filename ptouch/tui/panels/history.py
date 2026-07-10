@@ -41,6 +41,8 @@ class HistoryPanel(Static, can_focus=True):
             return
         height = max(self.content_size.height, 1)
         start = max(min(self._selected - height // 2, len(self._entries) - height), 0)
+        date_w = 13  # " dd mmm hh:mm"
+        label_w = max(self.content_size.width - 3 - date_w, 8)
         out = Text()
         for i, entry in enumerate(self._entries[start : start + height]):
             idx = start + i
@@ -51,13 +53,18 @@ class HistoryPanel(Static, can_focus=True):
                 label = f" {Path(entry['image_path']).name}"
             else:
                 label = " / ".join(entry["lines"])
+            if len(label) > label_w:
+                label = label[: label_w - 1] + "…"
             when = datetime.fromisoformat(entry["created_at"]).astimezone()
             out.append(f" {cursor} ", style=style)
-            out.append(label[:24].ljust(24), style="" if selected else "dim")
-            out.append(f" {when:%d %b}", style="dim")
+            out.append(label.ljust(label_w), style="" if selected else "dim")
+            out.append(f" {when:%d %b %H:%M}", style="dim")
             if i < height - 1 and idx < len(self._entries) - 1:
                 out.append("\n")
         self.update(out)
+
+    def on_resize(self) -> None:
+        self.refresh_view()
 
     # ── Actions ───────────────────────────────────────────────────────────
 

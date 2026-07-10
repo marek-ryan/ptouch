@@ -42,9 +42,11 @@ class PreviewPanel(Widget, can_focus=True):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self._image: Image.Image | None = None
+        self._strips = 1
 
-    def set_label(self, img: Image.Image | None) -> None:
+    def set_label(self, img: Image.Image | None, strips: int = 1) -> None:
         self._image = img
+        self._strips = strips
         self.refresh()
 
     def on_resize(self) -> None:
@@ -75,6 +77,8 @@ class PreviewPanel(Widget, can_focus=True):
             return Text("empty label", style="dim")
         mm = img.width / PX_PER_MM
         parts = f"{img.width}px ≈ {mm:.0f}mm long · copies: {spec.copies}"
+        if self._strips > 1:
+            parts += f" · {self._strips} tape strips"
         if spec.cutmark:
             parts += " · cutmark"
         if spec.chain:

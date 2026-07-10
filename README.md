@@ -4,7 +4,7 @@ Terminal UI for the Brother PT-P700 label printer, wrapping `ptouch-print`. Type
 
 ## How it works
 
-Four lazygit-style panels: label editor, options, history, preview. The preview reads live tape info (`ptouch-print --info`) — width, tape and text color — and draws the label on tape-colored half-blocks. Every print is saved to history and can be reloaded with one keypress. Image mode prints any PNG/JPG, thresholded to black/white and scaled to tape height.
+Four lazygit-style panels: label editor, options, history, preview. The preview reads live tape info (`ptouch-print --info`) — width, tape and text color — and draws the label on tape-colored half-blocks. Every print is saved to history and can be reloaded with one keypress. Image mode prints any PNG/JPG, thresholded to black/white and scaled to tape height — or split across up to 4 tape strips to stack into a bigger sign. Each text line can carry its own font size (`+`/`-`/`0` in normal mode on the selected line).
 
 Symbols come from the bundled Nerd Font glyph index (10k+ named glyphs, fuzzy-searchable). They print correctly because the label is rasterized with the actual font files — `ptouch-print`'s own text mode is bypassed.
 
@@ -20,6 +20,7 @@ The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass stra
 | `enter` | editor: next line · normal mode: insert |
 | `escape` | editor normal mode |
 | `i` `a` | editor normal mode: back to insert |
+| `+` `-` `0` | editor normal mode: selected line's font size (0 = auto) |
 | `v`, `ctrl+v` | edit label lines in `$EDITOR` (nvim) |
 | `ctrl+s` | insert symbol at cursor (insert mode) |
 | `s` | symbol picker (normal mode / other panels) |
