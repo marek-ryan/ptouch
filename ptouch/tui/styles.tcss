@@ -1,0 +1,184 @@
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+Screen {
+    background: #1c1c1c;
+}
+
+#main-layout {
+    background: #1c1c1c;
+}
+
+#left-column {
+    width: 36;
+    min-width: 28;
+}
+
+/* ── Panels ───────────────────────────────────────────────────────────────── */
+
+#editor-panel {
+    height: 6;
+    border: round #444444;
+    border-title-align: left;
+    padding: 0 1;
+}
+
+#options-panel {
+    height: 12;
+    border: round #444444;
+    border-title-align: left;
+    padding: 0 1;
+}
+
+#history-panel {
+    height: 1fr;
+    border: round #444444;
+    border-title-align: left;
+    padding: 0 1;
+}
+
+#preview-panel {
+    width: 1fr;
+    height: 1fr;
+    border: round #444444;
+    border-title-align: left;
+    padding: 0 1;
+}
+
+/* ── Focus styling (LazyGit-inspired: bright border on active panel) ──────── */
+
+#editor-panel:focus-within {
+    border: round #e3c567;
+    border-title-color: #e3c567;
+}
+
+#editor-panel:focus {
+    border: round #e3c567;
+    border-title-color: #e3c567;
+}
+
+#editor-panel {
+    border-subtitle-color: #777777;
+}
+
+#options-panel:focus {
+    border: round #e3c567;
+    border-title-color: #e3c567;
+}
+
+#history-panel:focus {
+    border: round #e3c567;
+    border-title-color: #e3c567;
+}
+
+#preview-panel:focus {
+    border: round #e3c567;
+    border-title-color: #e3c567;
+}
+
+/* ── Editor inputs ────────────────────────────────────────────────────────── */
+
+.label-line {
+    height: 1;
+    border: none;
+    padding: 0;
+    background: #1c1c1c;
+}
+
+.label-line:focus {
+    background: #252525;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+
+Footer {
+    background: #252525;
+}
+
+Footer > .footer--key {
+    color: #e3c567;
+    text-style: bold;
+    background: #252525;
+}
+
+/* ── Modals ───────────────────────────────────────────────────────────────── */
+
+ModalScreen {
+    align: center middle;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+#modal-container {
+    width: 56;
+    height: auto;
+    max-height: 90%;
+    background: #252525;
+    border: round #e3c567;
+    padding: 1 2;
+}
+
+#modal-title {
+    text-style: bold;
+    color: #e3c567;
+    margin-bottom: 1;
+}
+
+#modal-container Input {
+    background: #333333;
+    border: tall #555555;
+}
+
+#modal-container Input:focus {
+    border: tall #e3c567;
+}
+
+#modal-container ListView {
+    height: 14;
+    background: #252525;
+}
+
+#modal-container ListItem {
+    background: #252525;
+    padding: 0 1;
+}
+
+#modal-container ListItem.--highlight {
+    background: #3a3524;
+}
+
+#symbol-container {
+    width: 100;
+    height: 36;
+    max-width: 95%;
+    max-height: 95%;
+    background: #252525;
+    border: round #e3c567;
+    padding: 1 2;
+}
+
+#symbol-preview {
+    height: 14;
+    margin-top: 1;
+}
+
+#symbol-container Input {
+    background: #333333;
+    border: tall #555555;
+}
+
+#symbol-container Input:focus {
+    border: tall #e3c567;
+}
+
+#symbol-grid {
+    height: 1fr;
+}
+
+#confirm-buttons {
+    height: auto;
+    align-horizontal: center;
+    margin-top: 1;
+}
+
+#confirm-buttons Button {
+    margin: 0 2;
+}
