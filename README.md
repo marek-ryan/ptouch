@@ -1,0 +1,52 @@
+# ptouch — Brother P-touch Label TUI
+
+Terminal UI for the Brother PT-P700 label printer, wrapping `ptouch-print`. Type up to four lines, pick a font, drop in Nerd Font symbols, preview the exact label on simulated tape, print. Labels are rendered in-app with Pillow and sent to the printer as 1-bit PNGs, so the preview is pixel-identical to what prints.
+
+## How it works
+
+Four lazygit-style panels: label editor, options, history, preview. The preview reads live tape info (`ptouch-print --info`) — width, tape and text color — and draws the label on tape-colored half-blocks. Every print is saved to history and can be reloaded with one keypress. Image mode prints any PNG/JPG, thresholded to black/white and scaled to tape height.
+
+Symbols come from the bundled Nerd Font glyph index (10k+ named glyphs, fuzzy-searchable). They print correctly because the label is rasterized with the actual font files — `ptouch-print`'s own text mode is bypassed.
+
+## Keys
+
+The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass straight through, lazygit-style), `i`/`a`/`enter` start insert mode, `escape` drops back to normal.
+
+| Key | Action |
+|-----|--------|
+| `1`-`4` | focus Label / Options / History / Preview |
+| `h` `l` | cycle panels |
+| `p`, `ctrl+p` | print (confirm modal); `enter` in preview too |
+| `enter` | editor: next line · normal mode: insert |
+| `escape` | editor normal mode |
+| `i` `a` | editor normal mode: back to insert |
+| `v`, `ctrl+v` | edit label lines in `$EDITOR` (nvim) |
+| `ctrl+s` | insert symbol at cursor (insert mode) |
+| `s` | symbol picker (normal mode / other panels) |
+| `f` | font picker (fuzzy) |
+| `i` | image picker (fuzzy, outside editor) |
+| `r` | re-read tape info |
+| `j` `k` | move within panel (never leaves it) |
+| `+` `-`, `←` `→` | adjust font / size / lines / pad / copies |
+| `d` | delete history entry |
+| `?` | help |
+| `q` | quit |
+
+## Storage
+
+| What | Where |
+|------|-------|
+| Config | `~/.config/ptouch/config.toml` |
+| History | `~/.local/share/ptouch/ptouch.db` |
+
+Config keys: `default_font`, `symbol_font`, `image_dirs`, `fallback_tape_px`.
+
+## Install
+
+```bash
+pip install --user -e .
+ptouch          # TUI
+ptouch info     # tape status
+```
+
+Needs `ptouch-print` (AUR) and fontconfig. No CUPS, no driver.
