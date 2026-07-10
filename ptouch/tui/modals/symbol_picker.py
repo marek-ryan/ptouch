@@ -10,6 +10,7 @@ from textual.widgets import Input, Label, Static
 
 from ptouch import fonts
 from ptouch.symbols import load_symbols
+from ptouch.tui.modals.picker import SearchInput
 from ptouch.tui.panels.preview import halfblocks
 from ptouch.tui.utils import fuzzy
 
@@ -46,6 +47,8 @@ class SymbolGrid(Static, can_focus=True):
         Binding("G", "jump(-1)", "Bottom", show=False),
         Binding("enter", "pick", "Insert", show=False),
         Binding("slash", "to_search", "Search", show=False),
+        Binding("i", "to_search", "Search", show=False),
+        Binding("a", "to_search", "Search", show=False),
     ]
 
     def __init__(self, **kwargs) -> None:
@@ -146,17 +149,7 @@ class SymbolGrid(Static, can_focus=True):
             self.screen.dismiss(sel[1])
 
     def action_to_search(self) -> None:
-        self.screen.query_one("#search", Input).focus()
-
-
-class SymbolSearchInput(Input):
-    BINDINGS = [
-        Binding("down", "to_grid", "Grid", show=False),
-        Binding("tab", "to_grid", "Grid", show=False),
-    ]
-
-    def action_to_grid(self) -> None:
-        self.screen.query_one("#symbol-grid", SymbolGrid).focus()
+        self.screen.focus_search()
 
 
 class SymbolPickerModal(ModalScreen[str | None]):
@@ -165,14 +158,20 @@ class SymbolPickerModal(ModalScreen[str | None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="symbol-container"):
             yield Label("Insert symbol", id="modal-title")
-            yield SymbolSearchInput(placeholder="search glyphs, then down/tab to grid...", id="search")
+            yield SearchInput(placeholder="search glyphs · esc or jj for grid...", id="search")
             yield SymbolGrid(id="symbol-grid")
             yield Static(id="symbol-preview")
             yield Static(id="symbol-name")
 
     def on_mount(self) -> None:
-        self.query_one("#search", Input).focus()
+        self.focus_search()
         self.query_one("#symbol-grid", SymbolGrid).refresh_view()
+
+    def focus_search(self) -> None:
+        self.query_one("#search", Input).focus()
+
+    def focus_normal(self) -> None:
+        self.query_one("#symbol-grid", SymbolGrid).focus()
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self.query_one("#symbol-grid", SymbolGrid).set_filter(event.value)

@@ -20,6 +20,7 @@ class HistoryPanel(Static, can_focus=True):
         Binding("d", "delete", "Delete", show=False),
         Binding("g", "top", "Top", show=False),
         Binding("G", "bottom", "Bottom", show=False),
+        Binding("slash", "search", "Search", show=False),
     ]
 
     def __init__(self, **kwargs) -> None:
@@ -94,3 +95,12 @@ class HistoryPanel(Static, can_focus=True):
         if self._entries:
             db.delete_entry(self._entries[self._selected]["id"])
             self.reload()
+
+    def action_search(self) -> None:
+        from ptouch.tui.modals.history_search import HistorySearchModal
+
+        self.app.push_screen(HistorySearchModal(self._entries), self._on_searched)
+
+    def _on_searched(self, entry: dict | None) -> None:
+        if entry:
+            self.app.load_entry(entry)
