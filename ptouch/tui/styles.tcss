@@ -115,6 +115,13 @@ ModalScreen {
     border: round #e3c567;
     padding: 1 2;
     overflow-y: auto;
+    scrollbar-background: #252525;
+    scrollbar-background-hover: #252525;
+    scrollbar-background-active: #252525;
+    scrollbar-color: #4a4a4a;
+    scrollbar-color-hover: #e3c567;
+    scrollbar-color-active: #e3c567;
+    scrollbar-size-vertical: 1;
 }
 
 #modal-title {
@@ -144,6 +151,33 @@ ModalScreen {
 
 #modal-container ListItem.--highlight {
     background: #3a3524;
+}
+
+#help-container {
+    width: 132;
+    max-width: 96%;
+    height: auto;
+    max-height: 95%;
+    background: #252525;
+    border: round #e3c567;
+    padding: 1 2;
+    overflow-y: auto;
+    scrollbar-background: #252525;
+    scrollbar-background-hover: #252525;
+    scrollbar-background-active: #252525;
+    scrollbar-color: #4a4a4a;
+    scrollbar-color-hover: #e3c567;
+    scrollbar-color-active: #e3c567;
+    scrollbar-size-vertical: 1;
+}
+
+#help-columns {
+    height: auto;
+}
+
+.help-col {
+    width: 1fr;
+    padding-right: 2;
 }
 
 #symbol-container {
@@ -182,4 +216,17 @@ ModalScreen {
 
 #confirm-buttons Button {
     margin: 0 2;
+}
+
+#btn-print {
+    background: #e3c567;
+    color: #1c1c1c;
+    text-style: bold;
+    border-top: tall #f0d788;
+    border-bottom: tall #a98f3a;
+}
+
+#btn-print:hover, #btn-print:focus {
+    background: #f0d788;
+    color: #1c1c1c;
 }
