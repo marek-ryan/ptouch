@@ -30,7 +30,7 @@ The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass stra
 | `j` `k` | move within panel (never leaves it) |
 | `+` `-`, `←` `→` | adjust font / size / lines / pad / copies |
 | `d` | delete history entry |
-| `/` | history: fuzzy search (text, month name, YYYY-MM) |
+| `/`, `H` | history fuzzy search (text, month name, YYYY-MM); `H` works anywhere |
 | `b` `x` `t` `n` | preview: frame / inverted / vertical / numbering |
 | `?` | help |
 | `q` | quit |

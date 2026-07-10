@@ -36,6 +36,7 @@ class PtouchApp(App):
         Binding("f", "pick_font", "Font", show=False),
         Binding("i", "pick_image", "Image", show=False),
         Binding("r", "refresh_printer", "Tape", show=False),
+        Binding("H", "history_search", "Search history", show=False),
         Binding("question_mark", "toggle_help", "Help"),
         Binding("q", "quit_app", "Quit"),
     ]
@@ -258,6 +259,15 @@ class PtouchApp(App):
         self.spec.mode = "image"
         self.refresh_options()
         self.refresh_preview()
+
+    def action_history_search(self) -> None:
+        from ptouch.tui.modals.history_search import HistorySearchModal
+
+        self.push_screen(HistorySearchModal(db.recent_entries()), self._on_history_searched)
+
+    def _on_history_searched(self, entry: dict | None) -> None:
+        if entry:
+            self.load_entry(entry)
 
     # ── Misc ──────────────────────────────────────────────────────────────
 

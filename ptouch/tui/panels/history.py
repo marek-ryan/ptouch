@@ -57,9 +57,16 @@ class HistoryPanel(Static, can_focus=True):
             if len(label) > label_w:
                 label = label[: label_w - 1] + "…"
             when = datetime.fromisoformat(entry["created_at"]).astimezone()
-            out.append(f" {cursor} ", style=style)
-            out.append(label.ljust(label_w), style="" if selected else "dim")
-            out.append(f" {when:%d %b %H:%M}", style="dim")
+            line = Text()
+            line.append(f" {cursor} ", style=style)
+            line.append(label.ljust(label_w), style="bold" if selected else "dim")
+            line.append(f" {when:%d %b %H:%M}", style="#e3c567" if selected else "dim")
+            if selected:
+                fill = self.content_size.width - line.cell_len
+                if fill > 0:
+                    line.append(" " * fill)
+                line.stylize("on #3a3524")
+            out.append_text(line)
             if i < height - 1 and idx < len(self._entries) - 1:
                 out.append("\n")
         self.update(out)
@@ -97,10 +104,4 @@ class HistoryPanel(Static, can_focus=True):
             self.reload()
 
     def action_search(self) -> None:
-        from ptouch.tui.modals.history_search import HistorySearchModal
-
-        self.app.push_screen(HistorySearchModal(self._entries), self._on_searched)
-
-    def _on_searched(self, entry: dict | None) -> None:
-        if entry:
-            self.app.load_entry(entry)
+        self.app.action_history_search()
