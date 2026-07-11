@@ -98,7 +98,7 @@ class SymbolGrid(Static, can_focus=True):
                     break
                 _, char = self._filtered[idx]
                 if idx == self._cursor:
-                    out.append(f"  {char}   ", style="bold black on #e3c567")
+                    out.append(f"  {char}   ", style="bold black on #e5813e")
                 else:
                     out.append(f"  {char}   ")
             if row < min(start_row + rows_visible, total_rows) - 1:
@@ -117,7 +117,7 @@ class SymbolGrid(Static, can_focus=True):
         name, char = sel
         label.update(
             Text.assemble(
-                (name, "#e3c567"),
+                (name, "#e5813e"),
                 (f" · U+{ord(char):04X} · {len(self._filtered)} matches", "dim"),
             )
         )
@@ -125,7 +125,7 @@ class SymbolGrid(Static, can_focus=True):
         if img is None:
             big.update("")
         else:
-            big.update(halfblocks(img, 48, PREVIEW_PX // 2 + 2, "#252525", "#e3c567"))
+            big.update(halfblocks(img, 48, PREVIEW_PX // 2 + 2, "#252525", "#e5813e"))
 
     def on_resize(self) -> None:
         self.refresh_view()

@@ -89,7 +89,7 @@ class PreviewPanel(Widget, can_focus=True):
             return Text.assemble(
                 ("printer offline", "red"),
                 (f" · assuming {self.app.tape_px}px tape · ", "dim"),
-                ("r", "bold #e3c567"),
+                ("r", "bold #e5813e"),
                 (" to retry", "dim"),
             )
         return Text.assemble(
@@ -130,9 +130,9 @@ class PreviewPanel(Widget, can_focus=True):
         for i, (key, name, state, active) in enumerate(states):
             if i:
                 out.append("  ", style="dim")
-            out.append(key, style="bold #e3c567")
+            out.append(key, style="bold #e5813e")
             out.append(f" {name}:", style="dim")
-            out.append(state, style="#e3c567" if active else "dim")
+            out.append(state, style="#e5813e" if active else "dim")
         return out
 
     def render(self) -> Group:

@@ -1,11 +1,11 @@
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 
 Screen {
-    background: #1c1c1c;
+    background: ansi_default;
 }
 
 #main-layout {
-    background: #1c1c1c;
+    background: ansi_default;
 }
 
 #left-column {
@@ -47,13 +47,13 @@ Screen {
 /* ── Focus styling (LazyGit-inspired: bright border on active panel) ──────── */
 
 #editor-panel:focus-within {
-    border: round #e3c567;
-    border-title-color: #e3c567;
+    border: round #e5813e;
+    border-title-color: #e5813e;
 }
 
 #editor-panel:focus {
-    border: round #e3c567;
-    border-title-color: #e3c567;
+    border: round #e5813e;
+    border-title-color: #e5813e;
 }
 
 #editor-panel {
@@ -61,18 +61,18 @@ Screen {
 }
 
 #options-panel:focus {
-    border: round #e3c567;
-    border-title-color: #e3c567;
+    border: round #e5813e;
+    border-title-color: #e5813e;
 }
 
 #history-panel:focus {
-    border: round #e3c567;
-    border-title-color: #e3c567;
+    border: round #e5813e;
+    border-title-color: #e5813e;
 }
 
 #preview-panel:focus {
-    border: round #e3c567;
-    border-title-color: #e3c567;
+    border: round #e5813e;
+    border-title-color: #e5813e;
 }
 
 /* ── Editor inputs ────────────────────────────────────────────────────────── */
@@ -81,7 +81,7 @@ Screen {
     height: 1;
     border: none;
     padding: 0;
-    background: #1c1c1c;
+    background: ansi_default;
 }
 
 .label-line:focus {
@@ -91,13 +91,13 @@ Screen {
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 
 Footer {
-    background: #252525;
+    background: ansi_default;
 }
 
 Footer > .footer--key {
-    color: #e3c567;
+    color: #e5813e;
     text-style: bold;
-    background: #252525;
+    background: ansi_default;
 }
 
 /* ── Modals ───────────────────────────────────────────────────────────────── */
@@ -112,21 +112,21 @@ ModalScreen {
     height: auto;
     max-height: 90%;
     background: #252525;
-    border: round #e3c567;
+    border: round #e5813e;
     padding: 1 2;
     overflow-y: auto;
     scrollbar-background: #252525;
     scrollbar-background-hover: #252525;
     scrollbar-background-active: #252525;
     scrollbar-color: #4a4a4a;
-    scrollbar-color-hover: #e3c567;
-    scrollbar-color-active: #e3c567;
+    scrollbar-color-hover: #e5813e;
+    scrollbar-color-active: #e5813e;
     scrollbar-size-vertical: 1;
 }
 
 #modal-title {
     text-style: bold;
-    color: #e3c567;
+    color: #e5813e;
     margin-bottom: 1;
 }
 
@@ -136,7 +136,7 @@ ModalScreen {
 }
 
 #modal-container Input:focus {
-    border: tall #e3c567;
+    border: tall #e5813e;
 }
 
 #modal-container ListView {
@@ -150,7 +150,7 @@ ModalScreen {
 }
 
 #modal-container ListItem.--highlight {
-    background: #3a3524;
+    background: #3c2a1c;
 }
 
 #help-container {
@@ -159,15 +159,15 @@ ModalScreen {
     height: auto;
     max-height: 95%;
     background: #252525;
-    border: round #e3c567;
+    border: round #e5813e;
     padding: 1 2;
     overflow-y: auto;
     scrollbar-background: #252525;
     scrollbar-background-hover: #252525;
     scrollbar-background-active: #252525;
     scrollbar-color: #4a4a4a;
-    scrollbar-color-hover: #e3c567;
-    scrollbar-color-active: #e3c567;
+    scrollbar-color-hover: #e5813e;
+    scrollbar-color-active: #e5813e;
     scrollbar-size-vertical: 1;
 }
 
@@ -186,7 +186,7 @@ ModalScreen {
     max-width: 95%;
     max-height: 95%;
     background: #252525;
-    border: round #e3c567;
+    border: round #e5813e;
     padding: 1 2;
 }
 
@@ -201,7 +201,7 @@ ModalScreen {
 }
 
 #symbol-container Input:focus {
-    border: tall #e3c567;
+    border: tall #e5813e;
 }
 
 #symbol-grid {
@@ -219,14 +219,14 @@ ModalScreen {
 }
 
 #btn-print {
-    background: #e3c567;
+    background: #e5813e;
     color: #1c1c1c;
     text-style: bold;
-    border-top: tall #f0d788;
-    border-bottom: tall #a98f3a;
+    border-top: tall #f2a468;
+    border-bottom: tall #a85a24;
 }
 
 #btn-print:hover, #btn-print:focus {
-    background: #f0d788;
+    background: #f2a468;
     color: #1c1c1c;
 }

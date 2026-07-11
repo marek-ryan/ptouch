@@ -67,7 +67,7 @@ class OptionsPanel(Static, can_focus=True):
                 value = value[: max_w - 1] + "…"
             out.append(f" {cursor} ", style=style)
             out.append(f"{row:<9}", style="dim" if dimmed else style)
-            out.append(value, style="dim" if dimmed else "#e3c567")
+            out.append(value, style="dim" if dimmed else "#e5813e")
             if i < len(ROWS) - 1:
                 out.append("\n")
         self.update(out)

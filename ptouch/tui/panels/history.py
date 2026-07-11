@@ -60,12 +60,12 @@ class HistoryPanel(Static, can_focus=True):
             line = Text()
             line.append(f" {cursor} ", style=style)
             line.append(label.ljust(label_w), style="bold" if selected else "dim")
-            line.append(f" {when:%d %b %H:%M}", style="#e3c567" if selected else "dim")
+            line.append(f" {when:%d %b %H:%M}", style="#e5813e" if selected else "dim")
             if selected:
                 fill = self.content_size.width - line.cell_len
                 if fill > 0:
                     line.append(" " * fill)
-                line.stylize("on #3a3524")
+                line.stylize("on #3c2a1c")
             out.append_text(line)
             if i < height - 1 and idx < len(self._entries) - 1:
                 out.append("\n")
