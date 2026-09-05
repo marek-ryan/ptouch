@@ -154,14 +154,28 @@ ModalScreen {
 }
 
 #help-container {
-    width: 132;
+    width: 76;
     max-width: 96%;
     height: auto;
     max-height: 95%;
     background: #252525;
     border: round #e5813e;
     padding: 1 2;
-    overflow-y: auto;
+}
+
+#help-container Input {
+    background: #333333;
+    border: tall #555555;
+    margin-bottom: 1;
+}
+
+#help-container Input:focus {
+    border: tall #e5813e;
+}
+
+#help-body {
+    height: auto;
+    max-height: 32;
     scrollbar-background: #252525;
     scrollbar-background-hover: #252525;
     scrollbar-background-active: #252525;
@@ -169,15 +183,6 @@ ModalScreen {
     scrollbar-color-hover: #e5813e;
     scrollbar-color-active: #e5813e;
     scrollbar-size-vertical: 1;
-}
-
-#help-columns {
-    height: auto;
-}
-
-.help-col {
-    width: 1fr;
-    padding-right: 2;
 }
 
 #symbol-container {
