@@ -33,9 +33,10 @@ The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass stra
 | `/`, `H` | history fuzzy search (text, month name, YYYY-MM); `H` works anywhere |
 | `b` `x` `t` `n` | preview: frame / inverted / vertical / numbering |
 | `?` | cheat sheet — type to filter it |
-| `q` | quit |
+| `tab` | next focusable widget (`shift+tab` goes back) |
+| `q`, `ctrl+q` | quit; `ctrl+q` works in insert mode and modals |
 
-`?` opens the cheat sheet: every key in the app, grouped by panel, with a search line that filters as you type. One character looks up that key, two or more search the descriptions as well. `esc` closes it.
+`?` opens the cheat sheet full screen: every key in the app as a titled card, dealt into balanced columns so a normal terminal shows the lot without scrolling. The search line filters live — one character is a case-sensitive key lookup (`g` and `G` are different keys), two or more search the descriptions and the prose too. `esc` closes it.
 
 Picker menus (symbol, font, image, history search) are modal too: `escape` or a quick `jj` drops from the search box to the list — `j`/`k`/`h`/`l` navigate, `i`/`a` return to the search, `escape` again closes.
 
