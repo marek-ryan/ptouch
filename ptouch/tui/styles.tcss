@@ -153,38 +153,6 @@ ModalScreen {
     background: #3c2a1c;
 }
 
-#help-container {
-    width: 76;
-    max-width: 96%;
-    height: auto;
-    max-height: 95%;
-    background: #252525;
-    border: round #e5813e;
-    padding: 1 2;
-}
-
-#help-container Input {
-    background: #333333;
-    border: tall #555555;
-    margin-bottom: 1;
-}
-
-#help-container Input:focus {
-    border: tall #e5813e;
-}
-
-#help-body {
-    height: auto;
-    max-height: 32;
-    scrollbar-background: #252525;
-    scrollbar-background-hover: #252525;
-    scrollbar-background-active: #252525;
-    scrollbar-color: #4a4a4a;
-    scrollbar-color-hover: #e5813e;
-    scrollbar-color-active: #e5813e;
-    scrollbar-size-vertical: 1;
-}
-
 #symbol-container {
     width: 100;
     height: 36;
@@ -234,4 +202,97 @@ ModalScreen {
 #btn-print:hover, #btn-print:focus {
     background: #f2a468;
     color: #1c1c1c;
+}
+
+/* ── Cheat sheet ──────────────────────────────────────────────────────────── */
+
+/* Full screen rather than a dialog: the whole sheet at once is the
+   point, and a boxed dialog would put it back behind a scrollbar. */
+HelpModal {
+    background: ansi_default;
+    align: left top;
+}
+
+#help-dialog {
+    width: 100%;
+    height: 100%;
+    padding: 0 1;
+    background: ansi_default;
+}
+
+#help-head {
+    height: 1;
+}
+
+#help-title {
+    width: 1fr;
+    color: #e5813e;
+    text-style: bold;
+}
+
+#help-close {
+    width: auto;
+    color: #666666;
+}
+
+#help-searchrow {
+    height: 1;
+    margin-bottom: 1;
+}
+
+#help-count {
+    width: auto;
+    color: #666666;
+}
+
+#help-search {
+    width: 1fr;
+    border: none;
+    height: 1;
+    padding: 0;
+    background: ansi_default;
+}
+
+#help-search:focus {
+    background: #e5813e 15%;
+}
+
+#help-grid {
+    height: 1fr;
+}
+
+/* Each column scrolls on its own, so a terminal too short for the
+   tallest card still reaches the rest of that column. */
+.help-col {
+    width: 1fr;
+    height: 1fr;
+    overflow-y: auto;
+    padding-right: 1;
+    scrollbar-background: #252525;
+    scrollbar-background-hover: #252525;
+    scrollbar-background-active: #252525;
+    scrollbar-color: #4a4a4a;
+    scrollbar-color-hover: #e5813e;
+    scrollbar-color-active: #e5813e;
+    scrollbar-size-vertical: 1;
+}
+
+Card {
+    height: auto;
+    border: round #444444;
+    border-title-align: left;
+    border-title-color: #e5813e;
+    border-title-style: bold;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+/* The last card in a column has nothing to space itself from, and
+   that one row is the difference between fitting and a scrollbar. */
+.help-col > Card:last-of-type {
+    margin-bottom: 0;
+}
+
+#help-empty {
+    padding: 1 2;
 }
