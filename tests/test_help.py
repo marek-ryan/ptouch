@@ -6,6 +6,7 @@ from textual.binding import Binding
 from textual.content import Content
 from textual.widgets import Input, Static
 
+from ptouch.tui import app as app_module
 from ptouch.tui.app import PtouchApp
 from ptouch.tui.modals.confirm_print import ConfirmPrintModal
 from ptouch.tui.modals.help import (
@@ -14,6 +15,8 @@ from ptouch.tui.modals.help import (
     HelpModal,
     binding_count,
     card,
+    card_height,
+    card_width,
     columns_for,
     distribute,
     filtered,
@@ -155,18 +158,28 @@ def test_key_columns_align_per_section():
     assert narrow[0].index("move down / up") < wide.index("text label")
 
 
+def test_a_card_gets_taller_as_its_column_narrows():
+    entries = dict(SECTIONS)["GLOBAL"]
+    assert card_height(entries, 20) > card_height(entries, 60)
+    # border, title and margin on top of the wrapped body
+    assert card_height(entries, 200) == len(entries) + 3
+
+
 def test_the_sheet_deals_into_balanced_columns():
     assert columns_for(200) == 4
     assert columns_for(138) == 3
     assert columns_for(100) == 2
     assert columns_for(40) == 1
-    columns = distribute(SECTIONS, 4)
-    assert sum(len(c) for c in columns) == len(SECTIONS)
-    # Dealing to the shortest column bounds the spread by the tallest
-    # single card, which is what keeps the bottom of a column on screen.
-    heights = [sum(len(e) + 3 for _, e in c) for c in columns]
-    tallest = max(len(e) + 3 for _, e in SECTIONS)
-    assert max(heights) - min(heights) <= tallest
+    for screen, count in ((200, 4), (160, 3), (138, 3), (100, 2)):
+        width = card_width(screen, count)
+        columns = distribute(SECTIONS, count, width)
+        assert sum(len(c) for c in columns) == len(SECTIONS)
+        # Weighing a card by its wrapped height, not its entry count,
+        # is what keeps the deal level in a narrow column where nearly
+        # every description runs onto a second line.
+        heights = [sum(card_height(e, width) for _, e in c) for c in columns]
+        tallest = max(card_height(e, width) for _, e in SECTIONS)
+        assert max(heights) - min(heights) <= tallest
 
 
 def test_the_first_column_starts_with_the_first_section():
@@ -216,6 +229,11 @@ def test_the_sheet_lays_out_as_cards(app: PtouchApp):
             # Nothing is hidden behind a scrollbar at this size.
             for column in screen.query(".help-col"):
                 assert column.virtual_size.height <= column.size.height
+            # The dealt width has to track the stylesheet, or the deal
+            # is done against a card of the wrong size.
+            guess = card_width(200, 4)
+            for c in screen.query(Card):
+                assert abs(c.content_size.width - guess) <= 1
             count = screen.query_one("#help-count", Static)
             assert str(count.content) == f"{binding_count()} bindings"
 
@@ -223,6 +241,31 @@ def test_the_sheet_lays_out_as_cards(app: PtouchApp):
             await pilot.pause()
             assert not screen.query(Card)
             assert screen.query("#help-empty")
+
+    asyncio.run(scenario())
+
+
+def test_the_columns_stay_level_on_a_screen_too_small_for_the_sheet(
+    app: PtouchApp,
+):
+    # 70 bindings do not fit three columns of 41 rows however they are
+    # dealt, so the promise here is a level deal and per-column scroll,
+    # not a sheet that fits. Lopsided columns were the real bug: one
+    # scrolled for 23 rows while its neighbour sat empty.
+    async def scenario() -> None:
+        sizes = ((160, 44), (138, 40))
+        # a fresh app per size: run_test does not take a second run
+        for instance, size in zip((app, app_module.PtouchApp()), sizes):
+            async with instance.run_test(size=size) as pilot:
+                await pilot.pause()
+                await pilot.press("question_mark")
+                await pilot.pause()
+                screen = instance.screen
+                columns = list(screen.query(".help-col"))
+                heights = [c.virtual_size.height for c in columns]
+                width = card_width(size[0], len(columns))
+                tallest = max(card_height(e, width) for _, e in SECTIONS)
+                assert max(heights) - min(heights) <= tallest
 
     asyncio.run(scenario())
 
