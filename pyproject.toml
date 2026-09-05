@@ -4,6 +4,9 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = ["rich", "textual>=0.60.0", "pillow"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
 [project.scripts]
 ptouch = "ptouch.cli:main"
 
@@ -13,3 +16,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
 ptouch = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
