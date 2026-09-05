@@ -3,11 +3,23 @@ from __future__ import annotations
 import asyncio
 
 from textual.binding import Binding
-from textual.widgets import Static
+from textual.content import Content
+from textual.widgets import Input, Static
 
 from ptouch.tui.app import PtouchApp
 from ptouch.tui.modals.confirm_print import ConfirmPrintModal
-from ptouch.tui.modals.help import SECTIONS, HelpModal, render, tokens
+from ptouch.tui.modals.help import (
+    SECTIONS,
+    Card,
+    HelpModal,
+    binding_count,
+    card,
+    columns_for,
+    distribute,
+    filtered,
+    render,
+    tokens,
+)
 from ptouch.tui.modals.picker import FuzzyPickerModal, PickerList, SearchInput
 from ptouch.tui.modals.symbol_picker import SymbolGrid, SymbolPickerModal
 from ptouch.tui.panels.editor import EditorPanel, LabelInput
@@ -38,23 +50,12 @@ def declared_keys(widget) -> list[str]:
     return keys
 
 
-def section(plain: str, title: str) -> list[str]:
-    """The entry lines of one section of a rendered sheet."""
-    for block in plain.split("\n\n"):
-        if block.startswith(title):
-            return block.splitlines()[1:]
-    raise AssertionError(f"no section titled {title!r}")
-
-
-def column(lines: list[str], needle: str) -> int:
-    for line in lines:
-        if needle in line:
-            return line.index(needle)
-    raise AssertionError(f"{needle!r} is not in that section")
-
-
-def sheet(app: PtouchApp) -> str:
-    return str(app.screen.query_one("#help-content", Static).content)
+def cards(screen) -> dict[str, str]:
+    """The rendered cards of an open sheet, by section title."""
+    return {
+        c.border_title: str(c.content)
+        for c in screen.query(Card).results(Static)
+    }
 
 
 def test_the_sheet_documents_every_declared_binding():
@@ -74,65 +75,128 @@ def test_the_sheet_documents_every_declared_binding():
             )
     # These three are handled in on_key, so they are in no BINDINGS list.
     assert {"h", "l", "jj"} <= documented
+    # And these come from textual itself, which makes them no less real.
+    assert {"tab", "ctrl+q"} <= documented
 
 
 def test_a_single_character_search_looks_up_a_key():
-    out = render("g").plain
+    out = render("g")
     assert "jump to the newest" in out
     # and not every description that merely contains the letter g
     assert "toggle a row" not in out
 
 
+def test_a_single_character_search_tells_upper_from_lower():
+    # g jumps to the newest print and G to the oldest. A case blind
+    # lookup returned both whichever one you pressed.
+    assert "jump to the oldest" not in render("g")
+    assert "jump to the oldest" in render("G")
+    assert "jump to the newest" not in render("G")
+
+
 def test_a_longer_search_matches_words_too():
-    out = render("symbol").plain
+    out = render("symbol")
     assert "insert a symbol" in out
     assert "quit" not in out
 
 
 def test_a_bare_slash_stays_its_own_key():
     # Splitting keys on a bare "/" left the search key with no tokens.
-    out = render("/").plain
+    out = render("/")
     assert "fuzzy search" in out
     assert "back to the search box" in out
 
 
 def test_an_unfiltered_sheet_keeps_the_prose():
-    out = render().plain
+    out = render()
     assert "lazygit style" in out
     assert "GLOBAL" in out and "PRINT EFFECTS" in out
 
 
-def test_prose_drops_with_the_entry_it_explains():
-    out = render("split").plain
-    assert "a sign taller than the tape" in out
-    assert "which auto-cuts otherwise" not in out
+def test_prose_is_searchable_too():
+    # The prose paragraphs used to be invisible to the filter.
+    assert "Half-blocks coloured" in render("half-blocks")
+    assert "lazygit style" in render("lazygit")
+
+
+def test_searching_a_section_name_keeps_the_whole_section():
+    found = dict(filtered("settings"))
+    section = next(v for k, v in found.items() if k.startswith("SETTINGS"))
+    assert len(section) == 10
 
 
 def test_a_search_with_no_hits_says_so():
-    assert "nothing matches" in render("zzzzzz").plain
+    assert "nothing matches" in render("zzzzzz")
+    # one character that hits nothing gets told why
+    assert "looked up as a key" in render("Z")
+    assert "looked up as a key" not in render("zzzzzz")
+
+
+def test_a_bracket_in_the_query_does_not_break_the_markup():
+    # The query is user input interpolated into a markup string. Typing
+    # "a[/b]" raised MarkupError and took the whole app down.
+    for query in ("a[/b]", "[/]", "[bold]x", "[", "]["):
+        Content.from_markup(render(query))
+
+
+def test_a_description_wraps_under_itself():
+    entries = [("ctrl+p", "print from anywhere, insert mode included")]
+    lines = card(entries, 30).splitlines()
+    assert len(lines) > 1
+    # keys_width + 4: one space either side of the chip, two after it
+    assert all(line.startswith(" " * 10) for line in lines[1:])
+    assert not lines[1].startswith(" " * 11)
 
 
 def test_key_columns_align_per_section():
-    plain = render().plain
-    options = section(plain, "OPTIONS")
-    preview = section(plain, "PREVIEW")
-    assert column(options, "move down / up") == column(
-        options, "font size back to auto"
-    )
-    # the widest key in one section must not indent another
-    assert column(preview, "number every copy") < column(
-        options, "move down / up"
-    )
+    # The settings rows are wide keys; they must not indent the panels.
+    narrow = card(dict(SECTIONS)["HISTORY [3]"], 60).splitlines()
+    wide = card(dict(SECTIONS)["SETTINGS  (the options rows)"], 60)
+    assert narrow[0].index("move down / up") < wide.index("text label")
+
+
+def test_the_sheet_deals_into_balanced_columns():
+    assert columns_for(200) == 4
+    assert columns_for(138) == 3
+    assert columns_for(100) == 2
+    assert columns_for(40) == 1
+    columns = distribute(SECTIONS, 4)
+    assert sum(len(c) for c in columns) == len(SECTIONS)
+    # Dealing to the shortest column bounds the spread by the tallest
+    # single card, which is what keeps the bottom of a column on screen.
+    heights = [sum(len(e) + 3 for _, e in c) for c in columns]
+    tallest = max(len(e) + 3 for _, e in SECTIONS)
+    assert max(heights) - min(heights) <= tallest
+
+
+def test_the_first_column_starts_with_the_first_section():
+    for count in (1, 2, 3, 4):
+        columns = distribute(SECTIONS, count)
+        assert columns[0][0][0] == SECTIONS[0][0]
+
+
+def test_filtering_leaves_the_cards_the_width_they_were():
+    # One match should not stretch across the screen, so the empty
+    # columns stay in the layout holding their share of it.
+    columns = distribute(filtered("cycle"), 4)
+    assert len(columns) == 4
+    assert sum(len(c) for c in columns) == 1
+
+
+def test_the_count_follows_the_filter():
+    assert binding_count("settings") == 10
+    assert binding_count("cycle") == 1
+    assert binding_count() > binding_count("settings")
 
 
 def test_the_sheet_opens_and_closes(app: PtouchApp):
     async def scenario() -> None:
-        async with app.run_test(size=(120, 44)) as pilot:
+        async with app.run_test(size=(200, 48)) as pilot:
             await pilot.pause()
             await pilot.press("question_mark")
             await pilot.pause()
             assert isinstance(app.screen, HelpModal)
-            assert "GLOBAL" in sheet(app)
+            assert "GLOBAL" in cards(app.screen)
             await pilot.press("escape")
             await pilot.pause()
             assert not isinstance(app.screen, HelpModal)
@@ -140,24 +204,69 @@ def test_the_sheet_opens_and_closes(app: PtouchApp):
     asyncio.run(scenario())
 
 
-def test_typing_filters_the_sheet_live(app: PtouchApp):
+def test_the_sheet_lays_out_as_cards(app: PtouchApp):
     async def scenario() -> None:
-        async with app.run_test(size=(120, 44)) as pilot:
+        async with app.run_test(size=(200, 48)) as pilot:
             await pilot.pause()
             await pilot.press("question_mark")
             await pilot.pause()
+            screen = app.screen
+            assert len(screen.query(".help-col")) == 4
+            assert set(cards(screen)) == {t for t, _ in SECTIONS}
+            # Nothing is hidden behind a scrollbar at this size.
+            for column in screen.query(".help-col"):
+                assert column.virtual_size.height <= column.size.height
+            count = screen.query_one("#help-count", Static)
+            assert str(count.content) == f"{binding_count()} bindings"
+
+            screen.query_one("#help-search", Input).value = "zzzzzz"
+            await pilot.pause()
+            assert not screen.query(Card)
+            assert screen.query("#help-empty")
+
+    asyncio.run(scenario())
+
+
+def test_typing_filters_the_sheet_live(app: PtouchApp):
+    async def scenario() -> None:
+        async with app.run_test(size=(200, 48)) as pilot:
+            await pilot.pause()
+            await pilot.press("question_mark")
+            await pilot.pause()
+            screen = app.screen
             # one keystroke, no submit — and q no longer closes the sheet
             await pilot.press("q")
             await pilot.pause()
             assert isinstance(app.screen, HelpModal)
-            assert "quit" in sheet(app)
-            assert "font picker" not in sheet(app)
+            shown = cards(screen)
+            assert set(shown) == {"GLOBAL"}
+            assert "quit" in shown["GLOBAL"]
+            assert "font picker" not in shown["GLOBAL"]
+            count = screen.query_one("#help-count", Static)
+            assert str(count.content) == f"1 of {binding_count()} bindings"
+
             await pilot.press("backspace")
             for char in "invert":
                 await pilot.press(char)
             await pilot.pause()
-            shown = sheet(app)
-            assert "white-on-black" in shown
+            shown = cards(screen)
+            effects = next(t for t in shown if t.startswith("PRINT EFFECTS"))
+            assert "the whole label flips" in shown[effects]
             assert "GLOBAL" not in shown
+
+    asyncio.run(scenario())
+
+
+def test_a_bracket_typed_into_the_search_box_does_not_crash(app: PtouchApp):
+    async def scenario() -> None:
+        async with app.run_test(size=(200, 48)) as pilot:
+            await pilot.pause()
+            await pilot.press("question_mark")
+            await pilot.pause()
+            screen = app.screen
+            for query in ("a[/b]", "[/]", "[bold]x", "["):
+                screen.query_one("#help-search", Input).value = query
+                await pilot.pause()
+            assert isinstance(app.screen, HelpModal)
 
     asyncio.run(scenario())
