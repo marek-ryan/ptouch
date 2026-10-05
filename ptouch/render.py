@@ -100,12 +100,27 @@ def render_text(
     return img.point(lambda p: 255 if p > 128 else 0).convert("1")
 
 
-def render_image(path: str, tape_px: int, pad: int = 0) -> Image.Image | None:
+def _open_gray(path: str) -> Image.Image | None:
+    """Greyscale and upright. Transparent areas land on white tape: converted
+    straight to greyscale they come out as whatever colour hides under the
+    alpha, which in most PNGs is black."""
     try:
-        src = Image.open(path)
+        with Image.open(path) as src:
+            img = ImageOps.exif_transpose(src)
+            if img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info:
+                rgba = img.convert("RGBA")
+                flat = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+                flat.alpha_composite(rgba)
+                return flat.convert("L")
+            return img.convert("L")
     except OSError:
         return None
-    gray = src.convert("L")
+
+
+def render_image(path: str, tape_px: int, pad: int = 0) -> Image.Image | None:
+    gray = _open_gray(path)
+    if gray is None:
+        return None
     scale = tape_px / gray.height
     gray = gray.resize((max(int(gray.width * scale), 1), tape_px), Image.LANCZOS)
     mono = gray.point(lambda p: 255 if p > 128 else 0).convert("1")
@@ -120,15 +135,12 @@ def render_image_strips(
     path: str, tape_px: int, split: int, pad: int = 0
 ) -> list[Image.Image] | None:
     """Slice an image across `split` tape strips, top to bottom."""
-    try:
-        src = Image.open(path)
-    except OSError:
+    src = _open_gray(path)
+    if src is None:
         return None
     total_h = tape_px * split
     scale = total_h / src.height
-    gray = src.convert("L").resize(
-        (max(int(src.width * scale), 1), total_h), Image.LANCZOS
-    )
+    gray = src.resize((max(int(src.width * scale), 1), total_h), Image.LANCZOS)
     mono = gray.point(lambda p: 255 if p > 128 else 0).convert("1")
     strips = []
     for i in range(split):
