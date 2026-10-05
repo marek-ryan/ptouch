@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import copy
+import os
 import tempfile
 from pathlib import Path
 
@@ -43,6 +45,7 @@ class PtouchApp(App):
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
+        self._send = print_image   # tests swap in a stand-in printer
         db.init_db()
         self.cfg: Config = load_config()
         self.spec = LabelSpec(font=self.cfg.default_font)
@@ -165,7 +168,9 @@ class PtouchApp(App):
     def _on_print_confirmed(self, confirmed: bool | None) -> None:
         if not confirmed:
             return
-        spec = self.spec
+        # The label stays editable while the printer runs. Print and record
+        # the label as it was confirmed, not as it is when the job ends.
+        spec = copy.deepcopy(self.spec)
         if spec.numbering and spec.mode == "text":
             # each copy gets its own counter, so render every copy separately
             renders = [
@@ -175,32 +180,36 @@ class PtouchApp(App):
             images = [img for strips in renders for img in strips]
             cli_copies = 1
         else:
-            images = self.render_label()
+            images = render_strips(spec, self.tape_px, self.cfg.symbol_font)
             cli_copies = spec.copies
         paths = []
         for img in images:
             fd, path = tempfile.mkstemp(prefix="ptouch-", suffix=".png")
-            Path(path).touch()
+            os.close(fd)
             img.save(path)
             paths.append(path)
         if paths:
-            self.run_worker(lambda: self._print_worker(paths, cli_copies), thread=True)
+            self.run_worker(lambda: self._print_worker(spec, paths, cli_copies), thread=True)
 
-    def _print_worker(self, paths: list[str], copies: int) -> None:
+    def _print_worker(self, spec: LabelSpec, paths: list[str], copies: int) -> None:
         ok, msg = True, ""
-        for path in paths:
-            ok, msg = print_image(path, copies, self.spec.cutmark, self.spec.chain)
-            if not ok:
-                break
-        self.call_from_thread(self._after_print, ok, msg)
+        try:
+            for path in paths:
+                ok, msg = self._send(path, copies, spec.cutmark, spec.chain)
+                if not ok:
+                    break
+        finally:
+            for path in paths:
+                Path(path).unlink(missing_ok=True)
+        self.call_from_thread(self._after_print, spec, ok, msg)
 
-    def _after_print(self, ok: bool, msg: str) -> None:
+    def _after_print(self, spec: LabelSpec, ok: bool, msg: str) -> None:
         if ok:
-            db.add_entry(self.spec)
+            db.add_entry(spec)
             self.query_one("#history-panel", HistoryPanel).reload()
             self.notify("Printed", timeout=2)
         else:
-            self.notify(f"Print failed: {msg}", severity="error", timeout=4)
+            self.notify(f"Print failed: {msg}", severity="error", timeout=4, markup=False)
 
     def adjust_line_size(self, idx: int, sign: int) -> None:
         spec = self.spec

@@ -110,7 +110,7 @@ class FuzzyPickerModal(ModalScreen[object]):
         lv = self.query_one("#results", PickerList)
         lv.clear()
         for display, _, _ in self._shown:
-            lv.append(ListItem(Label(display)))
+            lv.append(ListItem(Label(display, markup=False)))
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self._refill(event.value)

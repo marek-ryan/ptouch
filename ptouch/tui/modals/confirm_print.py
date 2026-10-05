@@ -43,7 +43,7 @@ class ConfirmPrintModal(ModalScreen[bool]):
             details += " · chain"
         with Vertical(id="modal-container"):
             yield Label("Print label?", id="modal-title")
-            yield Label(content)
+            yield Label(content, markup=False)
             yield Label(details)
             if self._tape is None:
                 yield Label("[red]printer offline — print will fail[/red]")
