@@ -11,7 +11,7 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer
 
-from ptouch import db
+from ptouch import db, demo
 from ptouch.config import Config, load_config
 from ptouch.printer import TapeInfo, print_image, query_info
 from ptouch.render import LabelSpec, render_strips, stack_strips
@@ -43,9 +43,12 @@ class PtouchApp(App):
         Binding("q", "quit_app", "Quit"),
     ]
 
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, demo_root: Path | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
-        self._send = print_image   # tests swap in a stand-in printer
+        # The demo answers with a pretend tape and saves prints as PNGs, so
+        # nothing reaches a printer.
+        self._query_tape = (lambda: demo.TAPE) if demo_root else query_info
+        self._send = demo.saver(demo_root) if demo_root else print_image
         db.init_db()
         self.cfg: Config = load_config()
         self.spec = LabelSpec(font=self.cfg.default_font)
@@ -146,7 +149,7 @@ class PtouchApp(App):
         self.run_worker(self._query_printer, thread=True, exclusive=True)
 
     def _query_printer(self) -> None:
-        info = query_info()
+        info = self._query_tape()
         self.call_from_thread(self._apply_printer_info, info)
 
     def _apply_printer_info(self, info: TapeInfo | None) -> None:
@@ -207,7 +210,7 @@ class PtouchApp(App):
         if ok:
             db.add_entry(spec)
             self.query_one("#history-panel", HistoryPanel).reload()
-            self.notify("Printed", timeout=2)
+            self.notify("Printed" if msg == "printed" else msg, timeout=3, markup=False)
         else:
             self.notify(f"Print failed: {msg}", severity="error", timeout=4, markup=False)
 

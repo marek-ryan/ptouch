@@ -65,7 +65,7 @@ def init_db() -> None:
                 pass
 
 
-def add_entry(spec) -> None:
+def add_entry(spec, created_at: datetime | None = None) -> None:
     """Store a printed LabelSpec with full styling so history reloads exactly."""
     with get_conn() as conn:
         conn.execute(
@@ -74,7 +74,7 @@ def add_entry(spec) -> None:
             " frame, invert, vertical, numbering, number_start)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
-                datetime.now(timezone.utc).isoformat(),
+                (created_at or datetime.now(timezone.utc)).isoformat(),
                 spec.mode,
                 json.dumps(spec.active_lines()),
                 spec.font,
