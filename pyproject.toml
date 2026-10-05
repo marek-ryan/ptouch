@@ -21,6 +21,9 @@ ptouch = "ptouch.cli:main"
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools.packages.find]
+include = ["ptouch*"]
+
 [tool.setuptools.package-data]
 ptouch = ["data/*.json", "tui/*.tcss"]
 
