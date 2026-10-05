@@ -1,17 +1,24 @@
 [project]
 name = "ptouch"
 version = "0.1.0"
+description = "Terminal label designer for Brother P-touch printers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["rich", "textual>=0.60.0", "pillow"]
+dependencies = ["rich", "textual>=8.0", "pillow>=10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/marek-ryan/ptouch"
 
 [project.scripts]
 ptouch = "ptouch.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
