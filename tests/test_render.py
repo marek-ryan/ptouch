@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from PIL import Image
 
-from ptouch.render import render_image
+from ptouch.render import LabelSpec, render_image, render_strips
 
 
 def test_a_transparent_png_prints_on_white(tmp_path):
@@ -22,3 +22,14 @@ def test_a_phone_photo_prints_the_right_way_up(tmp_path):
     path = tmp_path / "phone.jpg"
     Image.new("RGB", (200, 100), "white").save(path, exif=exif.tobytes())
     assert render_image(str(path), tape_px=76).size == (38, 76)
+
+
+def test_a_frame_never_lands_on_the_text():
+    spec = LabelSpec(lines=["MMMMMM", "", "", ""], font="DejaVu Sans", frame=1)
+    (strip,) = render_strips(spec, tape_px=76, symbol_font="DejaVu Sans")
+    assert strip.height == 76
+    label = strip.convert("L")
+    # Columns 1-2 are the frame line, 3-4 the gap that keeps it off the text.
+    for x in (3, 4):
+        assert all(label.getpixel((x, y)) == 255 for y in range(5, 71)), x
+    assert label.getpixel((1, 38)) == 0

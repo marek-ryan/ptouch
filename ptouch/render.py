@@ -206,17 +206,35 @@ def _apply_number(lines: list[str], number: int) -> list[str]:
     return out
 
 
+def _frame_width(frame: int) -> int:
+    return 2 if frame == 1 else 5
+
+
+def _frame_margin(frame: int) -> int:
+    """Room the frame takes on each side, line plus a gap before the content."""
+    return 1 + _frame_width(frame) + 2 if frame else 0
+
+
 def _apply_frame(img: Image.Image, frame: int) -> Image.Image:
-    width = 2 if frame == 1 else 5
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([1, 1, img.width - 2, img.height - 2], outline=0, width=width)
-    return img
+    """Grow the canvas by the frame margin and draw the frame around it, so the
+    frame never lands on the content."""
+    m = _frame_margin(frame)
+    framed = Image.new("1", (img.width + 2 * m, img.height + 2 * m), 1)
+    framed.paste(img, (m, m))
+    draw = ImageDraw.Draw(framed)
+    draw.rectangle(
+        [1, 1, framed.width - 2, framed.height - 2], outline=0, width=_frame_width(frame)
+    )
+    return framed
 
 
 def render_strips(
     spec: LabelSpec, tape_px: int, symbol_font: str, number: int | None = None
 ) -> list[Image.Image]:
     """Everything the printer will output, one image per tape strip."""
+    # The frame takes its margin out of the tape height, so content is
+    # rendered smaller and the framed strip still fills the tape exactly.
+    tape_px -= 2 * _frame_margin(spec.frame)
     if spec.mode == "image":
         if not spec.image_path:
             strips = []
