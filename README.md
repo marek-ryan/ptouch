@@ -1,62 +1,63 @@
-# ptouch — Brother P-touch Label TUI
+# ptouch
 
-Terminal UI for the Brother PT-P700 label printer, wrapping `ptouch-print`. Type up to four lines, pick a font, drop in Nerd Font symbols, preview the exact label on simulated tape, print. Labels are rendered in-app with Pillow and sent to the printer as 1-bit PNGs, so the preview is pixel-identical to what prints.
+Label designer for Brother P-touch printers, in the terminal. Type up to four lines, drop in Nerd Font symbols, see the label on simulated tape, print. The label is rasterized in the app and sent to the printer as a 1-bit PNG, so the preview is the exact bitmap that prints.
+
+![Label editor, options, history and a framed two-line label in the preview](images/main.png)
+
+Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/), no CUPS and no driver.
+
+## What it does
+
+- Four lazygit-style panels: label, options, history and preview. `1` to `4` jump to a panel, `h` / `l` cycle through them.
+- Up to four lines. The font size fits the tape on its own, or each line gets its own size with `+` / `-`. Any font fontconfig knows.
+- 10,764 Nerd Font glyphs, searchable by name, with a large preview of the one under the cursor.
+
+![Symbol picker filtered to "coffee" with a large preview of the selected glyph](images/symbols.png)
+
+- Image mode prints a PNG or JPG thresholded to black and white and scaled to the tape, or sliced across up to 4 strips to stack into a bigger sign. Transparent areas print as blank tape and phone photos come out the right way up.
+
+![A transparent PNG in image mode, printed on white tape](images/image.png)
+
+- Effects on the preview panel: a thin or thick frame, white on black, vertical text for labels that hang off a cable, and numbered copies (`{n}` in the text, or a counter after the last line).
+- Every print goes into a history with its full styling. Enter reloads an entry exactly; `H` searches it by text, month name or `YYYY-MM`.
+- The label editor is vim-modal: it opens in normal mode, `i`, `a` or Enter start typing, `v` opens the four lines in `$EDITOR`.
+- `?` opens a cheat sheet of all 70 bindings as cards in balanced columns. It filters as you type: one character looks up that exact key, two or more search the descriptions.
+
+![Searchable cheat sheet laid out as cards](images/help.png)
 
 ## How it works
 
-Four lazygit-style panels: label editor, options, history, preview. The preview reads live tape info (`ptouch-print --info`) — width, tape and text color — and draws the label on tape-colored half-blocks. Every print is saved to history and can be reloaded with one keypress. Image mode prints any PNG/JPG, thresholded to black/white and scaled to tape height — or split across up to 4 tape strips to stack into a bigger sign. Each text line can carry its own font size (`+`/`-`/`0` in normal mode on the selected line).
+- Rendering is Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in greyscale and thresholded to 1-bit.
+- Auto size is the largest size whose ascent plus descent fits the tape height divided by the line count. A frame takes its margin out of that height, so it never lands on the text.
+- `ptouch-print --info` gives the model, the printable width in pixels and the tape and text colors. The preview draws the bitmap with `▀` half-blocks in those colors.
+- Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
+- Printing runs on a worker thread from a copy of the label as it was confirmed, so editing during a print changes neither what prints nor what goes into the history. The temp PNGs are removed afterwards.
+- Numbered copies are rendered one image per copy; everything else goes out once with `--copies`.
+- History is SQLite at `~/.local/share/ptouch/ptouch.db`, config is TOML at `~/.config/ptouch/config.toml` (both follow the XDG variables). The config keys are `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
+- 2,510 lines of Python over 22 modules. 29 tests cover the cheat sheet layout and search, that every declared binding is documented, rendering (frame margin, transparency, EXIF rotation), the print flow against a fake printer, and the demo staying inside its own folder. CI runs them on Python 3.11 and 3.14.
 
-Symbols come from the bundled Nerd Font glyph index (10k+ named glyphs, fuzzy-searchable). They print correctly because the label is rasterized with the actual font files — `ptouch-print`'s own text mode is bypassed.
+## Try it without a printer
 
-## Keys
-
-The label editor is modal, vim-style: it opens in normal mode (`h`/`l` pass straight through, lazygit-style), `i`/`a`/`enter` start insert mode, `escape` drops back to normal.
-
-| Key | Action |
-|-----|--------|
-| `1`-`4` | focus Label / Options / History / Preview |
-| `h` `l` | cycle panels |
-| `p`, `ctrl+p` | print (confirm modal); `enter` in preview too |
-| `enter` | editor: next line · normal mode: insert |
-| `escape` | editor normal mode |
-| `i` `a` | editor normal mode: back to insert |
-| `+` `-` `0` | editor normal mode: selected line's font size (0 = auto) |
-| `v`, `ctrl+v` | edit label lines in `$EDITOR` (nvim) |
-| `ctrl+s` | insert symbol at cursor (insert mode) |
-| `s` | symbol picker (normal mode / other panels) |
-| `f` | font picker (fuzzy) |
-| `i` | image picker (fuzzy, outside editor) |
-| `r` | re-read tape info |
-| `j` `k` | move within panel (never leaves it) |
-| `+` `-`, `←` `→` | adjust font / size / lines / pad / copies |
-| `d` | delete history entry |
-| `/`, `H` | history fuzzy search (text, month name, YYYY-MM); `H` works anywhere |
-| `b` `x` `t` `n` | preview: frame / inverted / vertical / numbering |
-| `?` | cheat sheet — type to filter it |
-| `tab` | next focusable widget (`shift+tab` goes back) |
-| `q`, `ctrl+q` | quit; `ctrl+q` works in insert mode and modals |
-
-`?` opens the cheat sheet full screen: every key in the app as a titled card, dealt into balanced columns so a normal terminal shows the lot without scrolling. The search line filters live — one character is a case-sensitive key lookup (`g` and `G` are different keys), two or more search the descriptions and the prose too. `esc` closes it.
-
-Picker menus (symbol, font, image, history search) are modal too: `escape` or a quick `jj` drops from the search box to the list — `j`/`k`/`h`/`l` navigate, `i`/`a` return to the search, `escape` again closes.
-
-Print effects live on the preview panel: `b` cycles a frame (off/thin/thick), `x` inverts (white-on-black), `t` renders text vertically for hanging labels, `n` numbers copies (`{n}` placeholder in text, or appended to the last line; `+`/`-` set the start). All of it is stored in history, so reloading an entry restores the exact styling.
-
-## Storage
-
-| What | Where |
-|------|-------|
-| Config | `~/.config/ptouch/config.toml` |
-| History | `~/.local/share/ptouch/ptouch.db` |
-
-Config keys: `default_font`, `symbol_font`, `image_dirs`, `fallback_tape_px`.
-
-## Install
-
-```bash
-pip install --user -e .
-ptouch          # TUI
-ptouch info     # tape status
+```sh
+ptouch --demo
 ```
 
-Needs `ptouch-print` (AUR) and fontconfig. No CUPS, no driver.
+The demo puts its config and history in a new temp folder, fills the history with sample labels and pretends a 12 mm white tape is loaded. Printing saves the label PNG into that folder instead of sending it. It never reads or writes your own config or history. The screenshots above are the demo.
+
+## Run it
+
+Python 3.11+ on Linux, with fontconfig and [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/) (`ptouch-print` in the AUR). A Nerd Font for symbols; the default is JetBrainsMono Nerd Font.
+
+```sh
+pipx install git+https://github.com/marek-ryan/ptouch
+ptouch          # the TUI
+ptouch info     # printer and tape status
+```
+
+Tests: `pip install -e '.[dev]'`, then `pytest`.
+
+## Credits
+
+- Glyph names come from Nerd Fonts' `glyphnames.json` (MIT).
+- ptouch-print (GPL-3.0) does the USB side. ptouch runs it as a separate program.
+- Not affiliated with Brother. P-touch is a Brother trademark.
