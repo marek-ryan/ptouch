@@ -69,7 +69,7 @@ SECTIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("/", "fuzzy search the history — text, month, YYYY-MM"),
     ]),
     ("PREVIEW [4]", [
-        ("", ("Half-blocks coloured from live tape info, so the shape "
+        ("", ("Half-blocks colored from live tape info, so the shape "
               "on screen is the shape that prints.")),
         ("b", "frame — off / thin / thick"),
         ("x", "inverted print, white on black"),

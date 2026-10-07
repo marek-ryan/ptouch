@@ -118,7 +118,7 @@ def test_an_unfiltered_sheet_keeps_the_prose():
 
 def test_prose_is_searchable_too():
     # The prose paragraphs used to be invisible to the filter.
-    assert "Half-blocks coloured" in render("half-blocks")
+    assert "Half-blocks colored" in render("half-blocks")
     assert "lazygit style" in render("lazygit")
 
 

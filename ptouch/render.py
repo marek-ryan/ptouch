@@ -101,8 +101,8 @@ def render_text(
 
 
 def _open_gray(path: str) -> Image.Image | None:
-    """Greyscale and upright. Transparent areas land on white tape: converted
-    straight to greyscale they come out as whatever colour hides under the
+    """Grayscale and upright. Transparent areas land on white tape: converted
+    straight to grayscale they come out as whatever color hides under the
     alpha, which in most PNGs is black."""
     try:
         with Image.open(path) as src:

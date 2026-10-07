@@ -27,7 +27,7 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 
 ## How it works
 
-- Rendering is Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in greyscale and thresholded to 1-bit.
+- Rendering is Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in grayscale and thresholded to 1-bit.
 - Auto size is the largest size whose ascent plus descent fits the tape height divided by the line count. A frame takes its margin out of that height, so it never lands on the text.
 - `ptouch-print --info` gives the model, the printable width in pixels and the tape and text colors. The preview draws the bitmap with `▀` half-blocks in those colors.
 - Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
