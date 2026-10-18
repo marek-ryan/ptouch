@@ -1,6 +1,6 @@
 # ptouch
 
-Label designer for Brother P-touch printers, in the terminal. Type up to four lines, drop in Nerd Font symbols, see the label on simulated tape, print. The label is rasterized in the app and sent to the printer as a 1-bit PNG, so the preview is the exact bitmap that prints.
+Label designer for Brother P-touch printers, in the terminal. Type up to four lines, drop in any of 10,764 Nerd Font symbols, see the label on simulated tape, print. The label is rasterized in the app and sent to the printer as a 1-bit PNG, so the preview is the exact bitmap that prints.
 
 ![Label editor, options, history and a framed two-line label in the preview](images/main.png)
 
@@ -9,7 +9,7 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 ## What it does
 
 - Four lazygit-style panels: label, options, history and preview. `1` to `4` jump to a panel, `h` / `l` cycle through them.
-- Up to four lines. The font size fits the tape on its own, or each line gets its own size with `+` / `-`. Any font fontconfig knows.
+- Up to four lines in any font fontconfig knows. The font size fits the tape on its own, or each line gets its own size with `+` / `-`.
 - 10,764 Nerd Font glyphs, searchable by name, with a large preview of the one under the cursor.
 
 ![Symbol picker filtered to "coffee" with a large preview of the selected glyph](images/symbols.png)
@@ -20,14 +20,14 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 
 - Effects on the preview panel: a thin or thick frame, white on black, vertical text for labels that hang off a cable, and numbered copies (`{n}` in the text, or a counter after the last line).
 - Every print goes into a history with its full styling. Enter reloads an entry exactly; `H` searches it by text, month name or `YYYY-MM`.
-- The label editor is vim-modal: it opens in normal mode, `i`, `a` or Enter start typing, `v` opens the four lines in `$EDITOR`.
+- The label editor is vim-modal: it opens in normal mode; `i`, `a` or Enter start typing and `v` opens the four lines in `$EDITOR`.
 - `?` opens a cheat sheet of all 70 bindings as cards in balanced columns. It filters as you type: one character looks up that exact key, two or more search the descriptions.
 
 ![Searchable cheat sheet laid out as cards](images/help.png)
 
 ## How it works
 
-- Rendering is Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in grayscale and thresholded to 1-bit.
+- Rendering uses Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in grayscale and thresholded to 1-bit.
 - Auto size is the largest size whose ascent plus descent fits the tape height divided by the line count. A frame takes its margin out of that height, so it never lands on the text.
 - `ptouch-print --info` gives the model, the printable width in pixels and the tape and text colors. The preview draws the bitmap with `▀` half-blocks in those colors.
 - Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
@@ -42,7 +42,7 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 ptouch --demo
 ```
 
-The demo puts its config and history in a new temp folder, fills the history with sample labels and pretends a 12 mm white tape is loaded. Printing saves the label PNG into that folder instead of sending it. It never reads or writes your own config or history. The screenshots above are the demo.
+The demo puts its config and history in a new temp folder, fills the history with sample labels and pretends a 12 mm white tape is loaded. Printing saves the label PNG into that folder instead of sending it. It never reads or writes your own config or history. The screenshots above are from the demo.
 
 ## Run it
 
