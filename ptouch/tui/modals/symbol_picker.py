@@ -90,6 +90,8 @@ class SymbolGrid(Static, can_focus=True):
         cursor_row = self._cursor // cols
         total_rows = (len(self._filtered) + cols - 1) // cols
         start_row = max(min(cursor_row - rows_visible // 2, total_rows - rows_visible), 0)
+        colors = self.app.theme_variables
+        cursor = f"bold {colors['pt-cursor-text']} on {colors['pt-accent']}"
         out = Text()
         for row in range(start_row, min(start_row + rows_visible, total_rows)):
             for col in range(cols):
@@ -98,7 +100,7 @@ class SymbolGrid(Static, can_focus=True):
                     break
                 _, char = self._filtered[idx]
                 if idx == self._cursor:
-                    out.append(f"  {char}   ", style="bold black on #e5813e")
+                    out.append(f"  {char}   ", style=cursor)
                 else:
                     out.append(f"  {char}   ")
             if row < min(start_row + rows_visible, total_rows) - 1:
@@ -115,9 +117,10 @@ class SymbolGrid(Static, can_focus=True):
             big.update("")
             return
         name, char = sel
+        colors = self.app.theme_variables
         label.update(
             Text.assemble(
-                (name, "#e5813e"),
+                (name, colors["pt-accent"]),
                 (f" · U+{ord(char):04X} · {len(self._filtered)} matches", "dim"),
             )
         )
@@ -125,7 +128,9 @@ class SymbolGrid(Static, can_focus=True):
         if img is None:
             big.update("")
         else:
-            big.update(halfblocks(img, 48, PREVIEW_PX // 2 + 2, "#252525", "#e5813e"))
+            big.update(
+                halfblocks(img, 48, PREVIEW_PX // 2 + 2, colors["pt-surface"], colors["pt-accent"])
+            )
 
     def on_resize(self) -> None:
         self.refresh_view()
@@ -164,8 +169,10 @@ class SymbolPickerModal(ModalScreen[str | None]):
             yield Static(id="symbol-name")
 
     def on_mount(self) -> None:
+        grid = self.query_one("#symbol-grid", SymbolGrid)
+        self.app.theme_changed_signal.subscribe(self, lambda _: grid.refresh_view())
         self.focus_search()
-        self.query_one("#symbol-grid", SymbolGrid).refresh_view()
+        grid.refresh_view()
 
     def focus_search(self) -> None:
         self.query_one("#search", Input).focus()

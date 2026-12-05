@@ -29,6 +29,7 @@ class HistoryPanel(Static, can_focus=True):
         self._selected = 0
 
     def on_mount(self) -> None:
+        self.app.theme_changed_signal.subscribe(self, lambda _: self.refresh_view())
         self.reload()
 
     def reload(self) -> None:
@@ -44,6 +45,7 @@ class HistoryPanel(Static, can_focus=True):
         start = max(min(self._selected - height // 2, len(self._entries) - height), 0)
         date_w = 13  # " dd mmm hh:mm"
         label_w = max(self.content_size.width - 3 - date_w, 8)
+        colors = self.app.theme_variables
         out = Text()
         for i, entry in enumerate(self._entries[start : start + height]):
             idx = start + i
@@ -60,12 +62,12 @@ class HistoryPanel(Static, can_focus=True):
             line = Text()
             line.append(f" {cursor} ", style=style)
             line.append(label.ljust(label_w), style="bold" if selected else "dim")
-            line.append(f" {when:%d %b %H:%M}", style="#e5813e" if selected else "dim")
+            line.append(f" {when:%d %b %H:%M}", style=colors["pt-accent"] if selected else "dim")
             if selected:
                 fill = self.content_size.width - line.cell_len
                 if fill > 0:
                     line.append(" " * fill)
-                line.stylize("on #3c2a1c")
+                line.stylize(f"on {colors['pt-selection']}")
             out.append_text(line)
             if i < height - 1 and idx < len(self._entries) - 1:
                 out.append("\n")

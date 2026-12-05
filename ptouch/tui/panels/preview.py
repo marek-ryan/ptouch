@@ -80,16 +80,20 @@ class PreviewPanel(Widget, can_focus=True):
         self._strips = strips
         self.refresh()
 
+    def on_mount(self) -> None:
+        self.app.theme_changed_signal.subscribe(self, lambda _: self.refresh())
+
     def on_resize(self) -> None:
         self.refresh()
 
     def _status_line(self) -> Text:
         tape = self.app.tape
         if tape is None:
+            colors = self.app.theme_variables
             return Text.assemble(
-                ("printer offline", "red"),
+                ("printer offline", colors["pt-error"]),
                 (f" · assuming {self.app.tape_px}px tape · ", "dim"),
-                ("r", "bold #e5813e"),
+                ("r", f"bold {colors['pt-accent']}"),
                 (" to retry", "dim"),
             )
         return Text.assemble(
@@ -120,6 +124,7 @@ class PreviewPanel(Widget, can_focus=True):
 
     def _effects_line(self) -> Text:
         spec = self.app.spec
+        accent = self.app.theme_variables["pt-accent"]
         out = Text()
         states = [
             ("b", "frame", ("off", "thin", "thick")[spec.frame], spec.frame > 0),
@@ -130,9 +135,9 @@ class PreviewPanel(Widget, can_focus=True):
         for i, (key, name, state, active) in enumerate(states):
             if i:
                 out.append("  ", style="dim")
-            out.append(key, style="bold #e5813e")
+            out.append(key, style=f"bold {accent}")
             out.append(f" {name}:", style="dim")
-            out.append(state, style="#e5813e" if active else "dim")
+            out.append(state, style=accent if active else "dim")
         return out
 
     def render(self) -> Group:

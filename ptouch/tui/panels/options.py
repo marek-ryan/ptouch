@@ -32,6 +32,7 @@ class OptionsPanel(Static, can_focus=True):
         self._selected = 0
 
     def on_mount(self) -> None:
+        self.app.theme_changed_signal.subscribe(self, lambda _: self.refresh_view())
         self.refresh_view()
 
     def on_resize(self) -> None:
@@ -67,7 +68,7 @@ class OptionsPanel(Static, can_focus=True):
                 value = value[: max_w - 1] + "…"
             out.append(f" {cursor} ", style=style)
             out.append(f"{row:<9}", style="dim" if dimmed else style)
-            out.append(value, style="dim" if dimmed else "#e5813e")
+            out.append(value, style="dim" if dimmed else self.app.theme_variables["pt-accent"])
             if i < len(ROWS) - 1:
                 out.append("\n")
         self.update(out)

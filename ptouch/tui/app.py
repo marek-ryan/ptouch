@@ -19,6 +19,7 @@ from ptouch.tui.panels.editor import EditorPanel, LabelInput
 from ptouch.tui.panels.history import HistoryPanel
 from ptouch.tui.panels.options import OptionsPanel
 from ptouch.tui.panels.preview import PreviewPanel
+from ptouch.tui.theme import DEFAULTS, desktop_theme, stamp
 
 
 class PtouchApp(App):
@@ -54,6 +55,7 @@ class PtouchApp(App):
         self.spec = LabelSpec(font=self.cfg.default_font)
         self.tape: TapeInfo | None = None
         self._last_input: LabelInput | None = None
+        self._theme_stamp: tuple[str, float] | None = None
 
     # ── Layout ────────────────────────────────────────────────────────────
 
@@ -68,9 +70,32 @@ class PtouchApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
+        self._follow_desktop_theme()
+        self.set_interval(2, self._follow_desktop_theme)
         self.action_refresh_printer()
         self.set_timer(0.1, lambda: self._focus_panel(0))
         self.refresh_preview()
+
+    # ── Desktop theme ─────────────────────────────────────────────────────
+
+    def get_theme_variable_defaults(self) -> dict[str, str]:
+        return DEFAULTS
+
+    def _follow_desktop_theme(self) -> None:
+        # A switch flips the symlink, so a cheap stat says when to reread.
+        current = stamp()
+        if current == self._theme_stamp:
+            return
+        self._theme_stamp = current
+        theme = desktop_theme()
+        if theme is None:
+            self.theme = "textual-dark"
+            return
+        self.register_theme(theme)
+        if self.theme == theme.name:
+            self.mutate_reactive(PtouchApp.theme)   # same theme, new colors
+        else:
+            self.theme = theme.name
 
     # ── Focus machinery ───────────────────────────────────────────────────
 

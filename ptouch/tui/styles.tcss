@@ -17,21 +17,21 @@ Screen {
 
 #editor-panel {
     height: 6;
-    border: round #444444;
+    border: round $pt-border;
     border-title-align: left;
     padding: 0 1;
 }
 
 #options-panel {
     height: 12;
-    border: round #444444;
+    border: round $pt-border;
     border-title-align: left;
     padding: 0 1;
 }
 
 #history-panel {
     height: 1fr;
-    border: round #444444;
+    border: round $pt-border;
     border-title-align: left;
     padding: 0 1;
 }
@@ -39,7 +39,7 @@ Screen {
 #preview-panel {
     width: 1fr;
     height: 1fr;
-    border: round #444444;
+    border: round $pt-border;
     border-title-align: left;
     padding: 0 1;
 }
@@ -47,32 +47,32 @@ Screen {
 /* ── Focus styling (LazyGit-inspired: bright border on active panel) ──────── */
 
 #editor-panel:focus-within {
-    border: round #e5813e;
-    border-title-color: #e5813e;
+    border: round $pt-accent;
+    border-title-color: $pt-accent;
 }
 
 #editor-panel:focus {
-    border: round #e5813e;
-    border-title-color: #e5813e;
+    border: round $pt-accent;
+    border-title-color: $pt-accent;
 }
 
 #editor-panel {
-    border-subtitle-color: #777777;
+    border-subtitle-color: $pt-hint;
 }
 
 #options-panel:focus {
-    border: round #e5813e;
-    border-title-color: #e5813e;
+    border: round $pt-accent;
+    border-title-color: $pt-accent;
 }
 
 #history-panel:focus {
-    border: round #e5813e;
-    border-title-color: #e5813e;
+    border: round $pt-accent;
+    border-title-color: $pt-accent;
 }
 
 #preview-panel:focus {
-    border: round #e5813e;
-    border-title-color: #e5813e;
+    border: round $pt-accent;
+    border-title-color: $pt-accent;
 }
 
 /* ── Editor inputs ────────────────────────────────────────────────────────── */
@@ -85,7 +85,7 @@ Screen {
 }
 
 .label-line:focus {
-    background: #252525;
+    background: $pt-surface;
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
@@ -95,7 +95,7 @@ Footer {
 }
 
 Footer > .footer--key {
-    color: #e5813e;
+    color: $pt-accent;
     text-style: bold;
     background: ansi_default;
 }
@@ -111,46 +111,46 @@ ModalScreen {
     width: 64;
     height: auto;
     max-height: 90%;
-    background: #252525;
-    border: round #e5813e;
+    background: $pt-surface;
+    border: round $pt-accent;
     padding: 1 2;
     overflow-y: auto;
-    scrollbar-background: #252525;
-    scrollbar-background-hover: #252525;
-    scrollbar-background-active: #252525;
-    scrollbar-color: #4a4a4a;
-    scrollbar-color-hover: #e5813e;
-    scrollbar-color-active: #e5813e;
+    scrollbar-background: $pt-surface;
+    scrollbar-background-hover: $pt-surface;
+    scrollbar-background-active: $pt-surface;
+    scrollbar-color: $pt-scrollbar;
+    scrollbar-color-hover: $pt-accent;
+    scrollbar-color-active: $pt-accent;
     scrollbar-size-vertical: 1;
 }
 
 #modal-title {
     text-style: bold;
-    color: #e5813e;
+    color: $pt-accent;
     margin-bottom: 1;
 }
 
 #modal-container Input {
-    background: #333333;
-    border: tall #555555;
+    background: $pt-surface-alt;
+    border: tall $pt-input-border;
 }
 
 #modal-container Input:focus {
-    border: tall #e5813e;
+    border: tall $pt-accent;
 }
 
 #modal-container ListView {
     height: 14;
-    background: #252525;
+    background: $pt-surface;
 }
 
 #modal-container ListItem {
-    background: #252525;
+    background: $pt-surface;
     padding: 0 1;
 }
 
 #modal-container ListItem.--highlight {
-    background: #3c2a1c;
+    background: $pt-selection;
 }
 
 #symbol-container {
@@ -158,8 +158,8 @@ ModalScreen {
     height: 36;
     max-width: 95%;
     max-height: 95%;
-    background: #252525;
-    border: round #e5813e;
+    background: $pt-surface;
+    border: round $pt-accent;
     padding: 1 2;
 }
 
@@ -169,12 +169,12 @@ ModalScreen {
 }
 
 #symbol-container Input {
-    background: #333333;
-    border: tall #555555;
+    background: $pt-surface-alt;
+    border: tall $pt-input-border;
 }
 
 #symbol-container Input:focus {
-    border: tall #e5813e;
+    border: tall $pt-accent;
 }
 
 #symbol-grid {
@@ -192,16 +192,16 @@ ModalScreen {
 }
 
 #btn-print {
-    background: #e5813e;
-    color: #1c1c1c;
+    background: $pt-accent;
+    color: $pt-on-accent;
     text-style: bold;
-    border-top: tall #f2a468;
-    border-bottom: tall #a85a24;
+    border-top: tall $pt-accent-light;
+    border-bottom: tall $pt-accent-deep;
 }
 
 #btn-print:hover, #btn-print:focus {
-    background: #f2a468;
-    color: #1c1c1c;
+    background: $pt-accent-light;
+    color: $pt-on-accent;
 }
 
 /* ── Cheat sheet ──────────────────────────────────────────────────────────── */
@@ -226,13 +226,13 @@ HelpModal {
 
 #help-title {
     width: 1fr;
-    color: #e5813e;
+    color: $pt-accent;
     text-style: bold;
 }
 
 #help-close {
     width: auto;
-    color: #666666;
+    color: $pt-muted;
 }
 
 #help-searchrow {
@@ -242,7 +242,7 @@ HelpModal {
 
 #help-count {
     width: auto;
-    color: #666666;
+    color: $pt-muted;
 }
 
 #help-search {
@@ -254,7 +254,7 @@ HelpModal {
 }
 
 #help-search:focus {
-    background: #e5813e 15%;
+    background: $pt-accent 15%;
 }
 
 #help-grid {
@@ -268,20 +268,20 @@ HelpModal {
     height: 1fr;
     overflow-y: auto;
     padding-right: 1;
-    scrollbar-background: #252525;
-    scrollbar-background-hover: #252525;
-    scrollbar-background-active: #252525;
-    scrollbar-color: #4a4a4a;
-    scrollbar-color-hover: #e5813e;
-    scrollbar-color-active: #e5813e;
+    scrollbar-background: $pt-surface;
+    scrollbar-background-hover: $pt-surface;
+    scrollbar-background-active: $pt-surface;
+    scrollbar-color: $pt-scrollbar;
+    scrollbar-color-hover: $pt-accent;
+    scrollbar-color-active: $pt-accent;
     scrollbar-size-vertical: 1;
 }
 
 Card {
     height: auto;
-    border: round #444444;
+    border: round $pt-border;
     border-title-align: left;
-    border-title-color: #e5813e;
+    border-title-color: $pt-accent;
     border-title-style: bold;
     padding: 0 1;
     margin-bottom: 1;
