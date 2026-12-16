@@ -1,42 +1,34 @@
 # ptouch
 
-Label designer for Brother P-touch printers, in the terminal. Type up to four lines, drop in any of 10,764 Nerd Font symbols, see the label on simulated tape, print. The label is rasterized in the app and sent to the printer as a 1-bit PNG, so the preview is the exact bitmap that prints.
+Label designer for Brother P-touch printers, in the terminal. Type up to four lines, add any of 10,764 icons (Nerd Font symbols) and check the label on simulated tape before printing. The preview is the exact image that prints.
 
 ![Label editor, options, history and a framed two-line label in the preview](images/main.png)
 
-Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/), no CUPS and no driver.
+Built and used with a PT-P700 on Linux. Printing goes through [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/), a separate program you install first. No CUPS and no printer driver needed.
 
 ## What it does
 
-- Four lazygit-style panels: label, options, history and preview. `1` to `4` jump to a panel, `h` / `l` cycle through them.
-- Up to four lines in any font fontconfig knows. The font size fits the tape on its own, or each line gets its own size with `+` / `-`.
-- 10,764 Nerd Font glyphs, searchable by name, with a large preview of the one under the cursor.
+- Up to four lines in any font installed on the system. Font size fits the tape automatically, or you set each line's size with `+` / `-`.
+- The symbol picker searches by name and shows a large preview of the one under the cursor.
 
 ![Symbol picker filtered to "coffee" with a large preview of the selected glyph](images/symbols.png)
 
-- Image mode prints a PNG or JPG in black and white, scaled to the tape or sliced across up to 4 strips to stack into a bigger sign. Transparent areas print as blank tape and phone photos come out the right way up.
+- Image mode prints a PNG or JPG in black and white, scaled to fit the tape. Transparent areas print as blank tape and phone photos are turned upright.
+- A bigger image can be split over up to 4 strips, stacked into a sign taller than the tape.
 
 ![A transparent PNG in image mode, printed on white tape](images/image.png)
 
-- Effects: a thin or thick frame, white on black, numbered copies (`{n}` in the text, or a counter after the last line) and vertical text for cable labels.
-- Every print goes into a history with its full styling. Enter reloads an entry exactly; `H` searches it by text, month name or `YYYY-MM`.
-- The label editor is vim-modal. `i`, `a` or Enter start typing and `v` opens the four lines in `$EDITOR`.
-- `?` opens a cheat sheet of all 70 bindings, laid out as cards. It filters as you type.
+- The preview shows the label in the tape and text colors the printer reports.
+- Effects: vertical text for cable labels, white-on-black print and a thin or thick frame.
+- Numbered copies: each copy gets its own number at `{n}`, or after the last line when the text has no `{n}`.
+- Chain printing continues the next label on the same strip and saves about 25 mm of blank tape each time. A dashed cut mark shows where to cut.
+- Every print goes into a history with its full styling, and Enter loads an entry back as it was. `H` searches the history by text, month name or `YYYY-MM`.
+- The label editor works like vim: `i`, `a` or Enter start typing and `v` opens the four lines in your text editor (`$EDITOR`).
+- You can keep editing while a label prints.
+- Four panels: label, options, history and preview.
+- `?` opens a cheat sheet of all 70 bindings that filters as you type.
 
 ![Searchable cheat sheet laid out as cards](images/help.png)
-
-## How it works
-
-- Rendering uses Pillow. Text uses the label font and symbols the Nerd Font, drawn antialiased and thresholded to 1-bit.
-- Auto size is the largest size whose ascent plus descent fits the tape height divided by the line count. A frame takes its margin out of that height, so it never lands on the text.
-- `ptouch-print --info` gives the model, the printable width in pixels and the tape and text colors. The preview draws the bitmap with `▀` half-blocks in those colors.
-- Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
-- Printing works from a copy of the label as it was confirmed, so editing during a print changes neither what prints nor what goes into the history.
-- History is SQLite at `~/.local/share/ptouch/ptouch.db`, config is TOML at `~/.config/ptouch/config.toml` (both follow the XDG variables). The config keys sit under a `[general]` table: `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
-
-## Desktop theme
-
-ptouch follows a desktop theme if it finds one: `colors.json` in the folder named by `$THEME_CURRENT`, else `~/.local/state/theme/current/colors.json`. Panels, borders, selection and the pickers take their colors from its `ui` map, while the label preview keeps the real tape and text colors. A theme switch shows without a restart.
 
 ## Try it without a printer
 
@@ -44,11 +36,11 @@ ptouch follows a desktop theme if it finds one: `colors.json` in the folder name
 ptouch --demo
 ```
 
-The demo puts its config and history in a new temp folder, fills the history with sample labels and pretends a 12 mm white tape is loaded. Printing saves the label PNG into that folder instead of sending it. It never reads or writes your own config or history. The screenshots above are from the demo.
+The demo starts with sample labels in the history and a pretend 12 mm white tape, so it needs neither a printer nor ptouch-print. A print goes to a PNG in a new temp folder. It never reads or writes your own config or history. The screenshots above are from the demo.
 
 ## Run it
 
-Python 3.11+ on Linux, with fontconfig and [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/) (`ptouch-print` in the AUR). A Nerd Font for symbols; the default is JetBrainsMono Nerd Font.
+Needs Linux, Python 3.11+, fontconfig and [ptouch-print](https://familie-radermacher.ch/dominic/projekte/ptouch-print/) (on Arch, `ptouch-print` in the AUR). Symbols need a Nerd Font (JetBrainsMono Nerd Font by default).
 
 ```sh
 pipx install git+https://github.com/marek-ryan/ptouch
@@ -56,7 +48,11 @@ ptouch          # the TUI
 ptouch info     # printer and tape status
 ```
 
-Tests: `pip install -e '.[dev]'`, then `pytest`. CI runs them on Python 3.11 and 3.14.
+## Files
+
+- History: SQLite at `~/.local/share/ptouch/ptouch.db`.
+- Config: TOML at `~/.config/ptouch/config.toml`, keys under `[general]`: `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
+- Both follow `$XDG_DATA_HOME` and `$XDG_CONFIG_HOME` when set.
 
 ## Credits
 
