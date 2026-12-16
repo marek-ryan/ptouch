@@ -14,33 +14,29 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 
 ![Symbol picker filtered to "coffee" with a large preview of the selected glyph](images/symbols.png)
 
-- Image mode prints a PNG or JPG thresholded to black and white and scaled to the tape, or sliced across up to 4 strips to stack into a bigger sign. Transparent areas print as blank tape and phone photos come out the right way up.
+- Image mode prints a PNG or JPG in black and white, scaled to the tape or sliced across up to 4 strips to stack into a bigger sign. Transparent areas print as blank tape and phone photos come out the right way up.
 
 ![A transparent PNG in image mode, printed on white tape](images/image.png)
 
-- Effects on the preview panel: a thin or thick frame, white on black, vertical text for labels that hang off a cable, and numbered copies (`{n}` in the text, or a counter after the last line).
+- Effects: a thin or thick frame, white on black, numbered copies (`{n}` in the text, or a counter after the last line) and vertical text for cable labels.
 - Every print goes into a history with its full styling. Enter reloads an entry exactly; `H` searches it by text, month name or `YYYY-MM`.
-- The label editor is vim-modal: it opens in normal mode; `i`, `a` or Enter start typing and `v` opens the four lines in `$EDITOR`.
-- `?` opens a cheat sheet of all 70 bindings as cards in balanced columns. It filters as you type: one character looks up that exact key, two or more search the descriptions.
+- The label editor is vim-modal. `i`, `a` or Enter start typing and `v` opens the four lines in `$EDITOR`.
+- `?` opens a cheat sheet of all 70 bindings, laid out as cards. It filters as you type.
 
 ![Searchable cheat sheet laid out as cards](images/help.png)
 
 ## How it works
 
-- Rendering uses Pillow. Each line is split into runs at Private Use Area codepoints, so text uses the label font and symbols the Nerd Font, drawn antialiased in grayscale and thresholded to 1-bit.
+- Rendering uses Pillow. Text uses the label font and symbols the Nerd Font, drawn antialiased and thresholded to 1-bit.
 - Auto size is the largest size whose ascent plus descent fits the tape height divided by the line count. A frame takes its margin out of that height, so it never lands on the text.
 - `ptouch-print --info` gives the model, the printable width in pixels and the tape and text colors. The preview draws the bitmap with `▀` half-blocks in those colors.
 - Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
-- Printing runs on a worker thread from a copy of the label as it was confirmed, so editing during a print changes neither what prints nor what goes into the history. The temp PNGs are removed afterwards.
-- Numbered copies are rendered one image per copy; everything else goes out once with `--copies`.
+- Printing works from a copy of the label as it was confirmed, so editing during a print changes neither what prints nor what goes into the history.
 - History is SQLite at `~/.local/share/ptouch/ptouch.db`, config is TOML at `~/.config/ptouch/config.toml` (both follow the XDG variables). The config keys sit under a `[general]` table: `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
-- 2,625 lines of Python over 23 modules. 31 tests cover the cheat sheet layout and search, that every declared binding is documented, rendering (frame margin, transparency, EXIF rotation), the print flow against a fake printer, following the desktop theme, and the demo staying inside its own folder. CI runs them on Python 3.11 and 3.14.
 
 ## Desktop theme
 
-ptouch follows a desktop theme if it finds one: `colors.json` in the folder named by `$THEME_CURRENT`, else `~/.local/state/theme/current/colors.json`. The file holds `"version": 1`, a `name` and a `ui` map of role colors (`accent`, `bg`, `surface`, `text` and so on).
-
-Panels, borders, selection and the pickers take their colors from it. The label preview keeps the real tape and text colors. The app checks the file every 2 seconds, so a switch shows without a restart. With no file, or one it can't read, the built-in look stays.
+ptouch follows a desktop theme if it finds one: `colors.json` in the folder named by `$THEME_CURRENT`, else `~/.local/state/theme/current/colors.json`. Panels, borders, selection and the pickers take their colors from its `ui` map, while the label preview keeps the real tape and text colors. A theme switch shows without a restart.
 
 ## Try it without a printer
 
@@ -60,7 +56,7 @@ ptouch          # the TUI
 ptouch info     # printer and tape status
 ```
 
-Tests: `pip install -e '.[dev]'`, then `pytest`.
+Tests: `pip install -e '.[dev]'`, then `pytest`. CI runs them on Python 3.11 and 3.14.
 
 ## Credits
 
