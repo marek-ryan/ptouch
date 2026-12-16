@@ -33,8 +33,14 @@ Built and used with a PT-P700 on Linux. It talks to the printer through [ptouch-
 - Printing sends that same bitmap with `--image`. ptouch-print's own text mode is never used: its renderer mangles characters outside the Basic Multilingual Plane, which is where the Material Design icons live.
 - Printing runs on a worker thread from a copy of the label as it was confirmed, so editing during a print changes neither what prints nor what goes into the history. The temp PNGs are removed afterwards.
 - Numbered copies are rendered one image per copy; everything else goes out once with `--copies`.
-- History is SQLite at `~/.local/share/ptouch/ptouch.db`, config is TOML at `~/.config/ptouch/config.toml` (both follow the XDG variables). The config keys are `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
-- 2,510 lines of Python over 22 modules. 29 tests cover the cheat sheet layout and search, that every declared binding is documented, rendering (frame margin, transparency, EXIF rotation), the print flow against a fake printer, and the demo staying inside its own folder. CI runs them on Python 3.11 and 3.14.
+- History is SQLite at `~/.local/share/ptouch/ptouch.db`, config is TOML at `~/.config/ptouch/config.toml` (both follow the XDG variables). The config keys sit under a `[general]` table: `default_font`, `symbol_font`, `image_dirs` and `fallback_tape_px`.
+- 2,625 lines of Python over 23 modules. 31 tests cover the cheat sheet layout and search, that every declared binding is documented, rendering (frame margin, transparency, EXIF rotation), the print flow against a fake printer, following the desktop theme, and the demo staying inside its own folder. CI runs them on Python 3.11 and 3.14.
+
+## Desktop theme
+
+ptouch follows a desktop theme if it finds one: `colors.json` in the folder named by `$THEME_CURRENT`, else `~/.local/state/theme/current/colors.json`. The file holds `"version": 1`, a `name` and a `ui` map of role colors (`accent`, `bg`, `surface`, `text` and so on).
+
+Panels, borders, selection and the pickers take their colors from it. The label preview keeps the real tape and text colors. The app checks the file every 2 seconds, so a switch shows without a restart. With no file, or one it can't read, the built-in look stays.
 
 ## Try it without a printer
 
@@ -58,6 +64,6 @@ Tests: `pip install -e '.[dev]'`, then `pytest`.
 
 ## Credits
 
-- Glyph names come from Nerd Fonts' `glyphnames.json` (MIT).
+- Glyph names in `ptouch/data/symbols.json` come from Nerd Fonts' `glyphnames.json`, MIT licensed, Copyright (c) 2014 Ryan L McIntyre. See the [Nerd Fonts license](https://github.com/ryanoasis/nerd-fonts/blob/master/LICENSE).
 - ptouch-print (GPL-3.0) does the USB side. ptouch runs it as a separate program.
 - Not affiliated with Brother. P-touch is a Brother trademark.
